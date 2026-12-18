@@ -14,10 +14,13 @@ mod contracts;
 #[cfg(target_os = "windows")]
 #[path = "system/windows.rs"]
 mod platform;
+// 契约测试在独立模块中加载同一实现，以注入模拟命令而不修改本机代理。
 #[cfg(target_os = "macos")]
+#[cfg_attr(test, allow(clippy::duplicate_mod))]
 #[path = "system/macos.rs"]
 mod platform;
 #[cfg(target_os = "linux")]
+#[cfg_attr(test, allow(clippy::duplicate_mod))]
 #[path = "system/linux.rs"]
 mod platform;
 

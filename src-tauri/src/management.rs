@@ -34,7 +34,7 @@ impl DelayPlan {
         })
     }
     fn due(&mut self, now: Instant) -> bool {
-        if now.duration_since(self.last).as_secs() < self.seconds.into() {
+        if now.duration_since(self.last).as_secs() < u64::from(self.seconds) {
             return false;
         }
         self.last = now;
