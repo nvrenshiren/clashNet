@@ -31,7 +31,7 @@
 
 ## 第一次使用
 
-1. 从[最新发行版](https://github.com/nvrenshiren/clashNet/releases/latest)选择系统和架构对应的安装包。Windows 使用 NSIS 安装包（需要 WebView2），macOS 使用对应架构的 DMG，Linux 使用 DEB 或 AppImage。首次正式发行前可从源码构建。
+1. 从[最新发行版](https://github.com/nvrenshiren/clashNet/releases/latest)选择系统和架构对应的安装包。Windows x64 使用 NSIS 安装包（需要 WebView2），Apple 芯片 Mac（ARM64）使用 DMG，Linux x64 使用 DEB 或 AppImage。首次正式发行前可从源码构建。
 2. 启动后默认使用「本地直连」并开启内核。混合端口默认为 `127.0.0.1:17890`，同时接受 HTTP 和 SOCKS5。应用不会自动打开系统代理或 TUN。点击电源图标可停止或启动内核。
 3. 从「导入配置」输入可信的订阅地址、选择本地文件或粘贴配置和节点。导入只加入列表，点击「使用配置」才会切换。单份配置最大 8 MiB，使用 UTF-8。订阅地址、节点凭据与配置明文保存在当前用户的应用数据目录，勿公开共享。
 4. 在「代理节点」选择策略组和节点。支持搜索、按延迟排序和手动测速，测速会访问 `https://www.gstatic.com/generate_204`。规则模式按策略分流，全局模式使用 GLOBAL 组，直连模式绕开远程节点。

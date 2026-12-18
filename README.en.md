@@ -24,7 +24,7 @@ Choose the package for your operating system and architecture on the [release pa
 | Platform | Packages |
 | --- | --- |
 | Windows x64 | NSIS setup (WebView2 required) |
-| macOS Apple Silicon / Intel | DMG |
+| macOS Apple Silicon (ARM64) | DMG |
 | Linux x64 | DEB or AppImage |
 
 The default mixed HTTP/SOCKS5 port is 17890 on localhost. System proxy and TUN require explicit activation. Closing the window keeps the client running in the tray by default.

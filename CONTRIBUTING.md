@@ -93,12 +93,12 @@ gh auth login
 
 ### 自动构建与正式发行
 
-工作流在推送开发分支、提交 PR、推送 main 或手动触发时构建 Windows x64、macOS ARM64、macOS Intel x64、Linux x64。开发与已发布版本的重复构建只生成 Actions 构建产物。正式发行由 main 的新版本触发，使用以下签名流程。
+工作流在推送开发分支、提交 PR、推送 main 或手动触发时构建 Windows x64、macOS ARM64（Apple 芯片）、Linux x64。开发与已发布版本的重复构建只生成 Actions 构建产物。正式发行由 main 的新版本触发，使用以下签名流程。
 
 1. 读取 Cargo.toml 和 Cargo.lock 检查版本一致性。已发行同版本不覆盖，低于现有正式发行的版本拒绝发布。
 2. 并行执行平台构建、设计检查和 Rust 验证。Linux 还执行 Chromium 交互测试。
 3. 构建 NSIS、macOS 应用更新归档、AppImage 和 DEB。SignPath 获批并启用后，Windows 先完成应用与安装器的 Authenticode 签名，再生成最终安装器的 Tauri 更新签名，其他平台继续按原有更新签名流程构建。
-4. 统一收集四个构建任务的产物，通过 SHA-256、minisign 公钥验证及签名版本校验后，生成全平台 `latest.json` 和 `SHA256SUMS.txt`。
+4. 统一收集三个构建任务的产物，通过 SHA-256、minisign 公钥验证及签名版本校验后，生成全平台 `latest.json` 和 `SHA256SUMS.txt`。
 5. 以当前提交和版本号 `v<版本>` 创建 GitHub Release 草稿，上传并核对所有文件后发布为 Latest。出现失败可重新运行同一个提交的工作流；已有草稿可继续补传。签名材料不足或任一平台失败时不发布正式版本。
 
 应用更新固定读取 `https://github.com/nvrenshiren/clashNet/releases/latest/download/latest.json`，清单中的安装包指向具体标签的固定文件路径。正式安装包必须通过签名验证。Windows Authenticode 签名已准备 SignPath Foundation 接入，批准后设置 `SIGNPATH_ENABLED=true`，详见[代码签名策略和设置步骤](docs/code-signing.md)。macOS Developer ID 签名与 notarization 仍需额外的系统证书配置。

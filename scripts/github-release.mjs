@@ -59,18 +59,6 @@ const targets = {
       },
     ],
   },
-  "macos-x64": {
-    host: ["darwin", "x64"],
-    files: [
-      { dir: "dmg", suffix: ".dmg", name: ".dmg" },
-      {
-        dir: "macos",
-        suffix: ".app.tar.gz",
-        name: ".app.tar.gz",
-        keys: ["darwin-x86_64", "darwin-x86_64-app"],
-      },
-    ],
-  },
   "linux-x64": {
     host: ["linux", "x64"],
     files: [
