@@ -1,0 +1,43 @@
+# whzhuke Clash · clashNet
+
+[简体中文](README.md) · [Latest release](https://github.com/nvrenshiren/clashNet/releases/latest) · [Builds](https://github.com/nvrenshiren/clashNet/actions)
+
+A cross-platform desktop proxy manager built with Rust, Tauri 2, Mihomo, React and the whzhuke design system.
+
+![Network overview in light mode, using demonstration data](docs/preview-light.png)
+
+| Dark appearance | Subscription profiles |
+| --- | --- |
+| ![Dark mode](docs/preview-dark.png) | ![Profiles](docs/preview-profiles.png) |
+
+## Features
+
+- Rule, global and direct proxy modes, system proxy controls and TUN configuration.
+- Subscription conversion, rule sets, configuration overrides and optional sing-box, Xray and V2Ray sessions.
+- Live local traffic metrics, connection inspection, node tests, tray residency and backups.
+- Light and dark themes, configurable layout and signed updates via GitHub Releases.
+
+## Installation
+
+Choose the package for your operating system and architecture on the [release page](https://github.com/nvrenshiren/clashNet/releases/latest).
+
+| Platform | Packages |
+| --- | --- |
+| Windows x64 | NSIS setup (WebView2 required) |
+| macOS Apple Silicon / Intel | DMG |
+| Linux x64 | DEB or AppImage |
+
+The default mixed HTTP/SOCKS5 port is 17890 on localhost. System proxy and TUN require explicit activation. Closing the window keeps the client running in the tray by default.
+
+## Development
+
+Install the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), Rust stable, Node.js 26, pnpm 11.25.0 and curl.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm desktop
+```
+
+`pnpm dev` starts the demonstration UI. `pnpm release` builds a versioned binary locally. GitHub Actions builds the supported platforms and publishes signed release assets and a single update manifest when a new stable version reaches main.
+
+The [Chinese README](README.md) contains detailed usage instructions. See the [contribution and release guide](CONTRIBUTING.md), [verification record](docs/verification.md) and [third-party notices](docs/third-party.md) for current support and release prerequisites. The client is licensed under the [MIT License](LICENSE). See the [code signing policy](docs/code-signing.md) and [privacy policy](docs/privacy.md).

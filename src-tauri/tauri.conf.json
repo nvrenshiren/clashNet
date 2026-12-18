@@ -1,0 +1,72 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "逐科 Clash",
+  "identifier": "com.whzhuke.clash",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "逐科 Clash",
+        "width": 1120,
+        "height": 756,
+        "minWidth": 740,
+        "minHeight": 570,
+        "decorations": false,
+        "dragDropEnabled": false,
+        "center": true
+      }
+    ],
+    "security": {
+      "capabilities": [
+        {
+          "identifier": "main-desktop",
+          "windows": ["main"],
+          "permissions": [
+            "core:default",
+            "core:window:allow-minimize",
+            "core:window:allow-toggle-maximize",
+            "core:window:allow-close",
+            "core:window:allow-start-dragging",
+            "core:window:allow-hide"
+          ]
+        }
+      ],
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-src 'none'"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ5MzVGNkFEM0FGQkVCRUEKUldUcTYvczZyZlkxU1hzYk5yYkd0VHJmWG1xYkNwMU5BbDhwYXN0SjdVQ3BVd1lqKzhlbWlEMmcK",
+      "requireSignedVersion": true,
+      "endpoints": [
+        "https://github.com/nvrenshiren/clashNet/releases/latest/download/latest.json"
+      ]
+    },
+    "deep-link": {
+      "desktop": {
+        "schemes": ["whzhuke-clash"]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "category": "Utility",
+    "shortDescription": "逐科 Clash 桌面代理客户端",
+    "macOS": {
+      "minimumSystemVersion": "12.0"
+    }
+  }
+}

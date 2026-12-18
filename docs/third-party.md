@@ -1,0 +1,8 @@
+# 第三方资源和来源
+
+- 客户端按 [Clash Verge Rev 的桌面架构](https://github.com/clash-verge-rev/clash-verge-rev/tree/1ec5619c8ed761722b378251d00737f1a5d087fc) 调研，独立编写 Rust 适配层与界面，没有引入该项目的源文件和图标。
+- [MetaCubeX / Mihomo v1.19.35](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35) 以未经修改的独立可执行文件运行。原始压缩包、SHA-256 和架构对应关系见 [core.json](../src-tauri/resources/core.json)。[对应源代码](https://github.com/MetaCubeX/mihomo/tree/v1.19.35) 和 [GPL v3 许可文本](../src-tauri/resources/Mihomo-LICENSE.txt) 可查。应用会在首次运行时将许可文本和内核放入应用数据目录。
+- 外接引擎按用户选择从上游 GitHub Releases 下载。当前固定 [sing-box v1.14.9](https://github.com/SagerNet/sing-box/tree/v1.14.9)、[Xray-core v26.11.9](https://github.com/XTLS/Xray-core/tree/v26.11.9) 和 [V2Ray v5.53.0](https://github.com/v2fly/v2ray-core/tree/v5.53.0)。源代码和授权条款见对应项目，发行文件名与 SHA-256 见 [engines.json](../src-tauri/resources/engines.json)。客户端安装包不内嵌三款外接引擎。正常退出后清理会话解包文件，用户可在外接引擎面板移除缓存包。
+- 订阅转码使用 base64 和 percent-encoding，归档处理使用 zip、tar 与 flate2。转换规则来源索引见[订阅格式与引擎](formats.md)。
+- 应用使用逐科 / whzhuke 2.0.0 的品牌资源、主题及 27 个 shadcn/ui 组件模块，保留 [shadcn MIT 许可](../src/design/LICENSE.md)。出处及校验值见 [来源清单](../src/design/source.json)。地图轮廓取自基于 Natural Earth 数据的 [world-atlas](https://github.com/topojson/world-atlas)，[许可](world-atlas-LICENSE.txt) 随项目保留。地球上的连线和圆点为示意图形，不表示实际节点位置。
+- 配置脚本使用 rquickjs，YAML 处理使用 serde_yaml_ng 与 yaml，二维码由 qrcode.react 在本地绘制。WebDAV 列表通过 quick-xml 解析。sysinfo 提供系统信息，tauri-plugin-updater 与 Tokio 负责客户端更新和取消控制。Tauri、React、Radix UI、Tailwind CSS、Sonner、Lucide 和其他依赖的解析版本见 Cargo.lock 与 pnpm-lock.yaml。各项资源保留其原有许可。客户端自有代码及允许公开的逐科资源采用 [MIT 许可证](../LICENSE)，第三方组件继续遵守各自许可。GitHub Release 附带 Mihomo、地图、shadcn 许可及第三方来源索引，公开分发需遵循对应授权条款。

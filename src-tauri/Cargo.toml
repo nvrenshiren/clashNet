@@ -1,0 +1,50 @@
+[package]
+name = "whzhuke-clash"
+version = "0.4.3"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+license = "MIT"
+
+[build-dependencies]
+tauri-build = { version = "2.7", features = [] }
+sha2 = "0.10"
+serde_json = "1"
+
+[dependencies]
+zip = { version = "2.4", default-features = false, features = ["deflate"] }
+base64 = "0.22"
+percent-encoding = "2"
+sysinfo = {version="0.37.2", default-features=false, features= ["system", "network"] }
+tauri-plugin-updater = "2"
+tokio = {version="1", features= ["macros", "sync", "time"] }
+tauri-plugin-autostart = "2.7"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-opener = "2.7"
+rquickjs = "0.15"
+quick-xml = "0.42"
+tauri = { version = "2.12", features = ["tray-icon"] }
+tauri-plugin-single-instance = { version = "2.5",features= ["deep-link"] }
+tauri-plugin-deep-link = "2.6.3"
+serde = { version="1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls-native-roots", "json", "system-proxy"] }
+thiserror = "2"
+uuid = { version="1",features= ["v4"] }
+tempfile = "3"
+sha2 = "0.10"
+rfd = { version = "0.16", default-features = false, features = ["gtk3"] }
+chrono = { version="0.4", default-features = false, features= ["clock"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version="0.61",features= ["Win32_Networking_WinInet", "Win32_UI_Shell", "Win32_System_SystemInformation", "Win32_UI_WindowsAndMessaging", "Win32_System_JobObjects", "Win32_Foundation", "Win32_Security", "Win32_System_Threading"] }
+winreg = "0.56"
+
+[target.'cfg(unix)'.dependencies]
+flate2 = "1"
+tar = "0.4"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]

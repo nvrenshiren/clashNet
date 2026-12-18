@@ -1,0 +1,92 @@
+{
+  "sing-box": {
+    "repo": "SagerNet/sing-box",
+    "version": "v1.14.9",
+    "assets": {
+      "macos-x86_64": {
+        "file": "sing-box-1.14.9-darwin-amd64.tar.gz",
+        "sha256": "fd04b6a862e146e63d0669d2f94d390e128023a6a0290f25a16f243457d1a4c6"
+      },
+      "macos-aarch64": {
+        "file": "sing-box-1.14.9-darwin-arm64.tar.gz",
+        "sha256": "eabde74438348b7e4566515eb76a7b575578fd38578189ecbd98586e50c462b5"
+      },
+      "linux-x86_64": {
+        "file": "sing-box-1.14.9-linux-amd64.tar.gz",
+        "sha256": "24cadd90f6907ea0c5786a7dd61a3bfc1aa6b6fd0c4455fcf8737b57f6018f33"
+      },
+      "linux-aarch64": {
+        "file": "sing-box-1.14.9-linux-arm64.tar.gz",
+        "sha256": "4b5430e10694163a03abe0781213a4e1d9120394c21b65edcd6337d1b3a0d505"
+      },
+      "windows-x86_64": {
+        "file": "sing-box-1.14.9-windows-amd64.zip",
+        "sha256": "51fe912f6b357aca1863a747e9e521603c922fdc1557eecbef5f1271186c76f1"
+      },
+      "windows-aarch64": {
+        "file": "sing-box-1.14.9-windows-arm64.zip",
+        "sha256": "6b7e7f617d02b80d62ea6c8feac940cfa476fd6c3006d75365caa38014a07d2d"
+      }
+    }
+  },
+  "xray": {
+    "repo": "XTLS/Xray-core",
+    "version": "v26.11.9",
+    "assets": {
+      "linux-x86_64": {
+        "file": "Xray-linux-64.zip",
+        "sha256": "b651f7e1d9966ee2c1b1ee1bf8b52c72771824d3065dce96bbc8bcc19ed95f82"
+      },
+      "linux-aarch64": {
+        "file": "Xray-linux-arm64-v8a.zip",
+        "sha256": "64ed6858982a7f5eb85d88b811089063bd4f17561f4c8f44e0f1dc8e6f6430be"
+      },
+      "macos-x86_64": {
+        "file": "Xray-macos-64.zip",
+        "sha256": "488963e676e06f5e48547f9dd38116aaca8de4234959b4272ae8f284e658dfd0"
+      },
+      "macos-aarch64": {
+        "file": "Xray-macos-arm64-v8a.zip",
+        "sha256": "233f0c66681cd0726f81a6b2b6ed6a5710869e312047b522e46ed53035bebd26"
+      },
+      "windows-x86_64": {
+        "file": "Xray-windows-64.zip",
+        "sha256": "1262522266337b824f07beb8e1375786b437683b3890105469088f8e17e0a69d"
+      },
+      "windows-aarch64": {
+        "file": "Xray-windows-arm64-v8a.zip",
+        "sha256": "9fdd48ff890e54ffdc37f92df9037c940fe4d4f914755b70cc644b97e9678a83"
+      }
+    }
+  },
+  "v2ray": {
+    "repo": "v2fly/v2ray-core",
+    "version": "v5.53.0",
+    "assets": {
+      "linux-x86_64": {
+        "file": "v2ray-linux-64.zip",
+        "sha256": "6bbb8aee65a57d0b12599b4b7c842b3ad0daca4436e661d94015c447cb31b4fa"
+      },
+      "linux-aarch64": {
+        "file": "v2ray-linux-arm64-v8a.zip",
+        "sha256": "2bda03a3d6b93122cb418504dc1c9ada10f99ae6be58a1fcc4a5ca1a01e12a30"
+      },
+      "macos-x86_64": {
+        "file": "v2ray-macos-64.zip",
+        "sha256": "73e907f20355a6be16e4090c5c3693404f0c56b48a00111160cfafc874e1f317"
+      },
+      "macos-aarch64": {
+        "file": "v2ray-macos-arm64-v8a.zip",
+        "sha256": "75d0b4bf571b33aff8fb3eacb4a7ff16061a2d227503d75c5247852ef0958b15"
+      },
+      "windows-x86_64": {
+        "file": "v2ray-windows-64.zip",
+        "sha256": "46ee170d031ea3be79cc583e61e6335a612e4c87925deed2a7179b0a5fb79f60"
+      },
+      "windows-aarch64": {
+        "file": "v2ray-windows-arm64-v8a.zip",
+        "sha256": "163da0c80166f313fd73a36bc4faf16f43f4c25efe4625ce2bb55388d99fd36e"
+      }
+    }
+  }
+}

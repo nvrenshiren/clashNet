@@ -1,0 +1,225 @@
+name: Desktop CI and release
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: ["**"]
+permissions:
+  contents: read
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      publish: ${{ steps.plan.outputs.publish }}
+      windows_signpath: ${{ steps.plan.outputs.windows_signpath }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 26
+      - name: Check release planning
+        run: node --test tests/github-release.mjs
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNPATH_ENABLED: ${{ vars.SIGNPATH_ENABLED }}
+        run: node scripts/github-release.mjs plan
+
+  build:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows-x64
+            bundles: nsis
+          - os: macos-15
+            name: macos-arm64
+            bundles: dmg
+          - os: macos-15-intel
+            name: macos-x64
+            bundles: dmg
+          - os: ubuntu-22.04
+            name: linux-x64
+            bundles: deb,appimage
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.name == 'windows-x64' && needs.plan.outputs.windows_signpath == 'true' && 350 || 60 }}
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 26
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+      - name: Install Linux desktop libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev libgtk-3-dev librsvg2-dev patchelf xdg-utils libfuse2
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:design
+      - run: pnpm core
+      - run: pnpm build
+      - name: Check browser interaction
+        if: runner.os == 'Linux'
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm test
+      - name: Check Rust
+        working-directory: src-tauri
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked -- --include-ignored --skip app::tests::engine_sessions --skip engine::tests::sing_box_binary_rule_set
+          cargo check --locked --all-targets
+      - name: Build development artifacts
+        if: needs.plan.outputs.publish != 'true'
+        shell: bash
+        env:
+          BUNDLES: ${{ matrix.bundles }}
+          TARGET: ${{ matrix.name }}
+        run: |
+          pnpm exec tauri build --ci --bundles "$BUNDLES" -- --locked
+          node scripts/github-release.mjs collect "$TARGET" unsigned
+      - name: Build update-signed release artifacts
+        if: needs.plan.outputs.publish == 'true' && (matrix.name != 'windows-x64' || needs.plan.outputs.windows_signpath != 'true')
+        shell: bash
+        env:
+          BUNDLES: ${{ matrix.bundles }}
+          TARGET: ${{ matrix.name }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::Missing TAURI_SIGNING_PRIVATE_KEY. See CONTRIBUTING.md."
+            exit 1
+          fi
+          pnpm exec tauri build --ci --config src-tauri/tauri.release.conf.json --bundles "$BUNDLES" -- --locked
+          node scripts/github-release.mjs collect "$TARGET" signed
+      - name: Check SignPath configuration
+        if: needs.plan.outputs.publish == 'true' && matrix.name == 'windows-x64' && needs.plan.outputs.windows_signpath == 'true'
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          SIGNPATH_RELEASE_POLICY_SLUG: ${{ vars.SIGNPATH_RELEASE_POLICY_SLUG }}
+        run: |
+          foreach ($name in 'SIGNPATH_API_TOKEN','SIGNPATH_ORGANIZATION_ID','SIGNPATH_PROJECT_SLUG','SIGNPATH_RELEASE_POLICY_SLUG') {
+            if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) {
+              throw "Missing required SignPath configuration: $name"
+            }
+          }
+      - name: Prepare Windows application for Authenticode signing
+        if: needs.plan.outputs.publish == 'true' && matrix.name == 'windows-x64' && needs.plan.outputs.windows_signpath == 'true'
+        shell: pwsh
+        run: |
+          pnpm exec tauri build --ci --bundles nsis --no-sign -- --locked
+          if ($LASTEXITCODE -ne 0) { throw "Initial unsigned Windows build failed" }
+          ./scripts/signpath-windows.ps1 -Step PrepareApp -WorkDirectory "$env:RUNNER_TEMP/clash-signpath"
+      - name: Upload unsigned Windows application
+        if: needs.plan.outputs.publish == 'true' && matrix.name == 'windows-x64' && needs.plan.outputs.windows_signpath == 'true'
+        id: signpath-app-artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: signpath-unsigned-app
+          path: ${{ runner.temp }}/clash-signpath/unsigned-app/
+          if-no-files-found: error
+      - name: Request SignPath application signing
+        if: needs.plan.outputs.publish == 'true' && matrix.name == 'windows-x64' && needs.plan.outputs.windows_signpath == 'true'
+        id: signpath-app
+        uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_RELEASE_POLICY_SLUG }}
+          artifact-configuration-slug: windows-app-v1
+          github-artifact-id: ${{ steps.signpath-app-artifact.outputs.artifact-id }}
+          parameters: |
+            version: ${{ toJSON(needs.plan.outputs.version) }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 9000
+          output-artifact-directory: ${{ runner.temp }}/clash-signpath/signed-app
+      - name: Package signed application in NSIS
+        if: needs.plan.outputs.publish == 'true' && matrix.name == 'windows-x64' && needs.plan.outputs.windows_signpath == 'true'
+        shell: pwsh
+        run: ./scripts/signpath-windows.ps1 -Step PackageApp -WorkDirectory "$env:RUNNER_TEMP/clash-signpath"
+      - name: Upload unsigned installer containing signed application
+        if: needs.plan.outputs.publish == 'true' && matrix.name == 'windows-x64' && needs.plan.outputs.windows_signpath == 'true'
+        id: signpath-installer-artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: signpath-unsigned-installer
+          path: ${{ runner.temp }}/clash-signpath/unsigned-installer/
+          if-no-files-found: error
+      - name: Request SignPath installer signing
+        if: needs.plan.outputs.publish == 'true' && matrix.name == 'windows-x64' && needs.plan.outputs.windows_signpath == 'true'
+        id: signpath-installer
+        uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_RELEASE_POLICY_SLUG }}
+          artifact-configuration-slug: windows-installer-v1
+          github-artifact-id: ${{ steps.signpath-installer-artifact.outputs.artifact-id }}
+          parameters: |
+            version: ${{ toJSON(needs.plan.outputs.version) }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 9000
+          output-artifact-directory: ${{ runner.temp }}/clash-signpath/signed-installer
+      - name: Verify Authenticode and sign final updater bytes
+        if: needs.plan.outputs.publish == 'true' && matrix.name == 'windows-x64' && needs.plan.outputs.windows_signpath == 'true'
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: ./scripts/signpath-windows.ps1 -Step Finalize -WorkDirectory "$env:RUNNER_TEMP/clash-signpath"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: desktop-${{ matrix.name }}
+          if-no-files-found: error
+          path: release-files/${{ matrix.name }}
+
+  publish:
+    needs: [plan, build]
+    if: needs.plan.outputs.publish == 'true' && github.repository == 'nvrenshiren/clashNet' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: desktop-*
+          path: release-files
+      - name: Verify signatures and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WINDOWS_SIGNPATH: ${{ needs.plan.outputs.windows_signpath }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y minisign
+          node scripts/github-release.mjs publish release-files release-files/publish

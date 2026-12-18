@@ -1,0 +1,10 @@
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true"/>
+  </parameters>
+  <zip-file>
+    <pe-file path="whzhuke-clash.exe" product-name="逐科 Clash" product-version="${version}" file-version="${version}">
+      <authenticode-sign description="逐科 Clash" description-url="https://github.com/nvrenshiren/clashNet"/>
+    </pe-file>
+  </zip-file>
+</artifact-configuration>
