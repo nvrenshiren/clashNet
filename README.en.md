@@ -10,7 +10,7 @@ The repository retains the name `clashNet`. Rust and Tauri 2 manage profiles and
 
 [Choose a package for your platform](#installation) · [Third-party notices](docs/third-party.md)
 
-![Network overview in light mode, using demonstration data](docs/preview-light.png)
+![Flux network overview with live traffic and active connections (sample data)](docs/preview-light.png)
 
 | Dark appearance | Subscription profiles |
 | --- | --- |
