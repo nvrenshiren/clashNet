@@ -31,11 +31,11 @@ const running = execFileSync(
     "-NoProfile",
     "-NonInteractive",
     "-Command",
-    "(Get-Process -Name 'whzhuke-clash*' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id) -join ','",
+    "(Get-Process -Name 'flux-desktop*','whzhuke-clash*' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id) -join ','",
   ],
   { encoding: "utf8", windowsHide: true },
 ).trim();
-assert.equal(running, "", "请先从托盘退出已运行的逐科 Clash");
+assert.equal(running, "", "请先从托盘退出已运行的逐科流光");
 async function checkMixedPort() {
   const probe = createServer();
   probe.listen(17890, host);
@@ -45,7 +45,7 @@ async function checkMixedPort() {
   );
 }
 await checkMixedPort();
-const root = mkdtempSync(join(tmpdir(), "whzhuke-webview-"));
+const root = mkdtempSync(join(tmpdir(), "flux-webview-"));
 let probes = 0,
   ruleDownloads = 0;
 const server = createServer((req, res) => {
@@ -295,7 +295,7 @@ try {
   await btn("立即备份").click();
   await page
     .getByRole("dialog")
-    .getByText(/^whzhuke-.*json$/)
+    .getByText(/^flux-.*json$/)
     .waitFor();
   await page.keyboard.press("Escape");
   await btn("网络测试").click();
@@ -404,7 +404,7 @@ try {
   assert.equal(await resident.getAttribute("aria-checked"), "true");
   await btn("保存偏好").click();
   await btn("客户端更新").click();
-  await page.getByText("GitHub Releases · nvrenshiren/clashNet").waitFor();
+  await page.getByText("逐科流光 · GitHub Releases").waitFor();
   await expect(btn("检查客户端更新")).toBeEnabled();
   await btn("关闭").click();
   await btn("自定义布局").click();

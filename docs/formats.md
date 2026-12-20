@@ -13,7 +13,7 @@
 
 订阅地址负责获取内容，扩展名用于本地文件筛选，转换器按实际内容判断。单份输入和转换结果各限 8 MiB，文本使用 UTF-8。识别、转换、解码都在本机进行。订阅下载、远程规则集、引擎下载和真实代理通信仍需联网。
 
-| 内容 | 常见文件或表示 | 逐科 Clash 如何处理 |
+| 内容 | 常见文件或表示 | 逐科流光如何处理 |
 |---|---|---|
 | [Clash / Mihomo](https://wiki.metacubex.one/config/proxy-providers/) | `.yaml`、`.yml`、`.json`，静态节点数组 | 直接读取节点、代理组、规则、DNS 等受支持的字段。代理和规则集合允许 HTTP 或内联。监听端口、控制接口、TUN 由本应用管理 |
 | 节点订阅 | `.txt`、`.list`、`.sub`、`.uri`、`.b64`、`.base64`，也可无扩展名返回 | 一行一个节点，或对整份文本做一次 Base64 / Base64URL 编码，允许换行和省略填充。支持 JSON 字符串数组。重复节点名自动编号 |
@@ -109,7 +109,7 @@ rules:
 
 ## 运行引擎与限制
 
-逐科 Clash 使用 Rust 实现管理、转换和进程控制。[Mihomo](https://wiki.metacubex.one/config/proxies/) 是常驻转发入口。可选的 [sing-box](https://github.com/SagerNet/sing-box)、[Xray-core](https://github.com/XTLS/Xray-core) 和 [V2Ray](https://github.com/v2fly/v2ray-core) 是独立进程，版本、平台和 SHA-256 固定在[引擎清单](../src-tauri/resources/engines.json)。下载和启动分别校验摘要。可移除下载的压缩包。
+逐科流光使用 Rust 实现管理、转换和进程控制。[Mihomo](https://wiki.metacubex.one/config/proxies/) 是常驻转发入口。可选的 [sing-box](https://github.com/SagerNet/sing-box)、[Xray-core](https://github.com/XTLS/Xray-core) 和 [V2Ray](https://github.com/v2fly/v2ray-core) 是独立进程，版本、平台和 SHA-256 固定在[引擎清单](../src-tauri/resources/engines.json)。下载和启动分别校验摘要。可移除下载的压缩包。
 
 外接会话要求 Mihomo 正在运行、规则模式且 TUN 关闭。客户端建立带临时密码的本机 SOCKS 连接，保留原有混合端口和统计，外接引擎接管出站和路由。断开后恢复原配置，进程异常退出会停止转发。仅取 `outbounds` 和 `route` 或 `routing`，不会照搬源文件的监听、DNS、日志和系统服务。外接入站标签固定为 `whzhuke-in`。原配置依赖进程信息、原始入站、系统端点、本地证书路径或原生 DNS 时，转发效果可能不同或无法接入。请仅加载可信配置。会话临时文件在正常退出时清理，不自动随订阅启动。
 

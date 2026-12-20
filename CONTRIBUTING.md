@@ -63,20 +63,9 @@ node tests/windows.mjs <带版本号的exe路径>
 | `release/*` | 从 develop 建立，更新版本号、完善文档并进行发行验收 |
 | `hotfix/*` | 从 main 建立的紧急修复，修订版本后合回 main 和 develop |
 
-首次提交时，在配置签名 Secret 后提交当前项目至 main，再从 main 建立 develop。仓库远程地址为 `https://github.com/nvrenshiren/clashNet.git`。确保仓库 Actions 已启用，运行发布任务时允许 `contents: write`。GitHub 上建议保护 main 和 develop，并要求 PR 的 Desktop CI 检查通过。
+逐科流光（Flux）使用 `flux-desktop` 作为可执行文件名和发行文件前缀。保留应用标识 `com.whzhuke.clash` 以读取已有数据。仓库与客户端更新源沿用 `nvrenshiren/clashNet`。
 
-完成首次签名配置、确认源代码及暂存范围后执行初始提交与分支建立。
-
-```sh
-git status --short
-git add .
-git commit -m "chore: initialize clashNet"
-git push -u origin main
-git switch -c develop
-git push -u origin develop
-```
-
-日常功能开发经 PR 合入 develop。发行时从 develop 建立 release 分支，在 `src-tauri/Cargo.toml` 更新稳定版本（例如 `0.4.4`），运行 Cargo 更新对应的锁文件条目，确保二者一致。浏览器演示版本自动从 Cargo.toml 读取。通过检查后将 release 分支合入 main，随后同步回 develop。热修复流程同理，起点为 main。
+日常功能开发经 PR 合入 develop。发行时从 develop 建立 release 分支，在 `src-tauri/Cargo.toml` 更新稳定版本（例如 `0.4.5`），运行 Cargo 更新对应的锁文件条目，确保二者一致。浏览器演示版本自动从 Cargo.toml 读取。通过检查后将 release 分支合入 main，随后同步回 develop。热修复流程同理，起点为 main。
 
 ### 首次准备更新签名
 
@@ -97,7 +86,7 @@ gh auth login
 
 1. 读取 Cargo.toml 和 Cargo.lock 检查版本一致性。已发行同版本不覆盖，低于现有正式发行的版本拒绝发布。
 2. 并行执行平台构建、设计检查和 Rust 验证。Linux 还执行 Chromium 交互测试。
-3. 构建 NSIS、macOS 应用更新归档、AppImage 和 DEB。SignPath 获批并启用后，Windows 先完成应用与安装器的 Authenticode 签名，再生成最终安装器的 Tauri 更新签名，其他平台继续按原有更新签名流程构建。
+3. 为 NSIS、DMG、macOS 应用更新归档、AppImage 和 DEB 生成绑定版本号的 Tauri 分离签名。DMG 供手动安装，macOS 在线更新使用应用归档。SignPath 获批并启用后，Windows 先完成应用与安装器的 Authenticode 签名，再生成最终安装器的 Tauri 更新签名。
 4. 统一收集三个构建任务的产物，通过 SHA-256、minisign 公钥验证及签名版本校验后，生成全平台 `latest.json` 和 `SHA256SUMS.txt`。
 5. 以当前提交和版本号 `v<版本>` 创建 GitHub Release 草稿，上传并核对所有文件后发布为 Latest。出现失败可重新运行同一个提交的工作流；已有草稿可继续补传。签名材料不足或任一平台失败时不发布正式版本。
 

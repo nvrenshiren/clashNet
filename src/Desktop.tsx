@@ -122,7 +122,7 @@ function StartupScript({
   );
 }
 export function DesktopOptions({ close }: { close: () => void }) {
-  const { notify } = useShell();
+  const { notify, s } = useShell();
   const [value, set] = useState<Desktop>(),
     [working, wait] = useState(false);
   useEffect(() => {
@@ -215,7 +215,10 @@ export function DesktopOptions({ close }: { close: () => void }) {
               <Choice
                 label="托盘图标"
                 items={[
-                  ["brand", "品牌原色"],
+                  ...(s.platform === "macos"
+                    ? [["system", "跟随系统"] as const]
+                    : []),
+                  ["brand", "流光原色"],
                   ["white", "白色"],
                   ["dark", "深色"],
                 ]}

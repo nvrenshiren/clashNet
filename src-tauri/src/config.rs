@@ -148,7 +148,7 @@ fn adapt_dns_policies(cfg: &mut Mapping, logs: &mut Vec<String>) -> Result<()> {
                 .ok_or(Error::Invalid("规则集合格式不正确"))?;
             let name = loop {
                 serial += 1;
-                let name = format!("whzhuke-dns-{serial}");
+                let name = format!("flux-dns-{serial}");
                 if !providers.contains_key(&name) {
                     break name;
                 }
@@ -365,14 +365,14 @@ mod tests {
         let yaml = r#"
 rules: ['MATCH,DIRECT']
 rule-providers:
-  whzhuke-dns-1: {type: inline, behavior: domain, payload: [example.org]}
+  flux-dns-1: {type: inline, behavior: domain, payload: [example.org]}
 dns:
   enable: true
   nameserver: ['127.0.0.1']
   nameserver-policy:
     '*.example.org': '127.0.0.1'
     '*.media*.test': ['127.0.0.2', '127.0.0.3']
-    'rule-set:whzhuke-dns-1': '127.0.0.4'
+    'rule-set:flux-dns-1': '127.0.0.4'
   proxy-server-nameserver: ['127.0.0.1']
   proxy-server-nameserver-policy:
     'cdn*.test': '127.0.0.5'
@@ -392,26 +392,26 @@ dns:
             keys,
             [
                 "*.example.org",
-                "rule-set:whzhuke-dns-2",
-                "rule-set:whzhuke-dns-1"
+                "rule-set:flux-dns-2",
+                "rule-set:flux-dns-1"
             ]
         );
         assert_eq!(
-            policy["rule-set:whzhuke-dns-2"],
+            policy["rule-set:flux-dns-2"],
             serde_yaml_ng::to_value(["127.0.0.2", "127.0.0.3"])?
         );
         assert_eq!(
-            v["dns"]["proxy-server-nameserver-policy"]["rule-set:whzhuke-dns-3"],
+            v["dns"]["proxy-server-nameserver-policy"]["rule-set:flux-dns-3"],
             "127.0.0.5"
         );
         let sets = &v["rule-providers"];
-        assert_eq!(sets["whzhuke-dns-1"]["payload"][0], "example.org");
+        assert_eq!(sets["flux-dns-1"]["payload"][0], "example.org");
         assert_eq!(
-            sets["whzhuke-dns-2"]["payload"][0],
+            sets["flux-dns-2"]["payload"][0],
             r"DOMAIN-REGEX,^[^.]+\.media[^.]*\.test$"
         );
         assert_eq!(
-            sets["whzhuke-dns-3"]["payload"][0],
+            sets["flux-dns-3"]["payload"][0],
             r"DOMAIN-REGEX,^cdn[^.]*\.test$"
         );
         assert_eq!(profile.yaml, yaml);

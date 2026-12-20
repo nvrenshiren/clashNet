@@ -33,8 +33,8 @@
 
 ## 逐科设计接入
 
-使用逐科设计系统 2.0.0 提供的 27 个 shadcn/ui 组件模块，业务页面通过组件及其组合构建。组件覆盖、系统集成边界和校验方法见[组件核对](components.md)。使用官方主题工厂生成的 `tokens.css`，浅深主题切换写入根节点 `data-shadcn-theme`。Logo 按上游 Logo.jsx 的图形区比例展示，不使用旧英文标识。
+使用逐科设计系统 2.0.0 提供的 27 个 shadcn/ui 组件模块，业务页面通过组件及其组合构建。组件覆盖、系统集成边界和校验方法见[组件核对](components.md)。使用官方主题工厂生成的 `tokens.css`，浅深主题切换写入根节点 `data-shadcn-theme`。侧栏显示产品图标与名称，中文为「逐科流光」，英文为 Flux。
 
-[清单](../src/design/source.json) 固定上游提交和原始字节摘要。执行 `node scripts/design.mjs <设计系统根目录>` 可核对上游与快照，常规构建不依赖外部工作树。图标在本地按品牌图形区生成。`node scripts/globe.mjs` 以 Natural Earth 轮廓重新生成网络主题插图。地球只作静态主题图形，运行状态以文字和采样为准。
+[清单](../src/design/source.json) 固定上游提交和原始字节摘要。执行 `node scripts/design.mjs <设计系统根目录>` 可核对上游与快照，常规构建不依赖外部工作树。逐科流光使用独立的三色折叠 Z [应用图标](../src-tauri/icons/source.png)与[透明托盘图标](../src-tauri/icons/tray.png)。Windows 使用多尺寸 ICO，macOS 使用带安全边距的 ICNS，Linux 使用多尺寸 PNG。`node scripts/globe.mjs` 以 Natural Earth 轮廓重新生成网络主题插图。地球只作静态主题图形，运行状态以文字和采样为准。
 
 主窗口按高频任务组织。概览顶部负责内核与模式，中部并列流量与控制，底部连接配置和节点入口。窄窗收拢侧栏，保留原有按钮热区。减少动效遵从系统或用户设置，主控和日志支持键盘操作。

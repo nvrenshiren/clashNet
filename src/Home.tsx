@@ -386,7 +386,7 @@ export function Home({ samples }: { samples: Sample[] }) {
               button="停止"
               trigger={power}
             >
-              当前连接会断开，逐科 Clash 将恢复系统代理设置。
+              当前连接会断开，逐科流光将恢复系统代理设置。
             </Confirm>
           ) : (
             power

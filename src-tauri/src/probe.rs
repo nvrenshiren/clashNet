@@ -126,7 +126,7 @@ pub fn site(port: u16, url: &str, location: bool) -> Result<Value> {
     let host = uri.host_str().unwrap_or_default().to_owned();
     let client = reqwest::blocking::Client::builder()
         .proxy(reqwest::Proxy::all(format!("http://127.0.0.1:{port}"))?)
-        .user_agent("whzhuke-clash")
+        .user_agent("flux-desktop")
         .timeout(Duration::from_secs(12))
         .build()?;
     let start = Instant::now();

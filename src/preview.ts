@@ -280,7 +280,7 @@ export function preview(a: Action): unknown {
             providers: {
               example: { vehicleType: "HTTP", ruleCount: 2 },
               ...(r.kind === "rules"
-                ? { "whzhuke-dns-1": { vehicleType: "Inline", ruleCount: 1 } }
+                ? { "flux-dns-1": { vehicleType: "Inline", ruleCount: 1 } }
                 : {}),
             },
           };

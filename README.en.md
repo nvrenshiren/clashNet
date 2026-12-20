@@ -1,4 +1,6 @@
-# whzhuke Clash · clashNet
+<img src="src-tauri/icons/128x128.png" alt="" width="72" height="72">
+
+# Flux · 逐科流光
 
 [简体中文](README.md) · [Latest release](https://github.com/nvrenshiren/clashNet/releases/latest) · [Builds](https://github.com/nvrenshiren/clashNet/actions)
 
@@ -26,6 +28,8 @@ Choose the package for your operating system and architecture on the [release pa
 | Windows x64 | NSIS setup (WebView2 required) |
 | macOS Apple Silicon (ARM64) | DMG |
 | Linux x64 | DEB or AppImage |
+
+Starting with 0.4.4 the app is called Flux (逐科流光). Quit the previous version from the tray before upgrading. Flux keeps the existing data directory and supports older backups and subscription links. Check shortcuts and login items after upgrading because the executable name has changed.
 
 The default mixed HTTP/SOCKS5 port is 17890 on localhost. System proxy and TUN require explicit activation. Closing the window keeps the client running in the tray by default.
 

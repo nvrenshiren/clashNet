@@ -10,7 +10,7 @@ test("DNS 内联规则显示随配置更新，集合更新仅提供远程规则�
   await btn("分流规则").click();
   await btn("规则集合").click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText("whzhuke-dns-1")).toBeVisible();
+  await expect(dialog.getByText("flux-dns-1")).toBeVisible();
   await expect(dialog.getByText(/内联 · 随配置更新/)).toBeVisible();
   await expect(
     dialog.getByRole("button", { name: "更新", exact: true }),
@@ -105,11 +105,13 @@ test("导入链接只预填，检查桌面、更新渠道和网络选项", async
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
   await btn("导入配置").click();
   const input = page.getByLabel("订阅地址");
-  await input.fill(
-    "clash://install-config?url=https%3A%2F%2Fexample.org%2Fprofile&name=Demo",
-  );
-  await expect(page.getByLabel("配置名称")).toHaveValue("Demo");
-  await expect(input).toHaveValue("https://example.org/profile");
+  for (const scheme of ["clash", "whzhuke-clash", "flux-desktop"]) {
+    await input.fill(
+      scheme + "://install-config?url=https%3A%2F%2Fexample.org%2Fprofile&name=Demo",
+    );
+    await expect(page.getByLabel("配置名称")).toHaveValue("Demo");
+    await expect(input).toHaveValue("https://example.org/profile");
+  }
   await page.keyboard.press("Escape");
   await btn("订阅配置").click();
   await expect(page.locator(".profile")).toHaveCount(2);

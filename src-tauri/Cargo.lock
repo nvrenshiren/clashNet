@@ -1123,6 +1123,41 @@ dependencies = [
 ]
 
 [[package]]
+name = "flux-desktop"
+version = "0.4.4"
+dependencies = [
+ "base64 0.22.1",
+ "chrono",
+ "flate2",
+ "percent-encoding",
+ "quick-xml",
+ "reqwest 0.12.28",
+ "rfd",
+ "rquickjs",
+ "serde",
+ "serde_json",
+ "serde_yaml_ng",
+ "sha2",
+ "sysinfo",
+ "tar",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-autostart",
+ "tauri-plugin-deep-link",
+ "tauri-plugin-global-shortcut",
+ "tauri-plugin-opener",
+ "tauri-plugin-single-instance",
+ "tauri-plugin-updater",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "uuid",
+ "windows-sys 0.61.2",
+ "winreg",
+ "zip 2.4.2",
+]
+
+[[package]]
 name = "fnv"
 version = "1.0.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5236,41 +5271,6 @@ dependencies = [
  "thiserror 2.0.21",
  "windows 0.62.2",
  "windows-core 0.62.2",
-]
-
-[[package]]
-name = "whzhuke-clash"
-version = "0.4.3"
-dependencies = [
- "base64 0.22.1",
- "chrono",
- "flate2",
- "percent-encoding",
- "quick-xml",
- "reqwest 0.12.28",
- "rfd",
- "rquickjs",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha2",
- "sysinfo",
- "tar",
- "tauri",
- "tauri-build",
- "tauri-plugin-autostart",
- "tauri-plugin-deep-link",
- "tauri-plugin-global-shortcut",
- "tauri-plugin-opener",
- "tauri-plugin-single-instance",
- "tauri-plugin-updater",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "uuid",
- "windows-sys 0.61.2",
- "winreg",
- "zip 2.4.2",
 ]
 
 [[package]]

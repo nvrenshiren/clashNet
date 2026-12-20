@@ -50,8 +50,7 @@ import { IncomingProfile, Profiles } from "./Profiles";
 import { Nodes } from "./Nodes";
 import { Monitor } from "./Monitor";
 import { Settings } from "./Settings";
-import colorMark from "./design/mark.png";
-import whiteMark from "./design/white.png";
+import appIcon from "../src-tauri/icons/128x128.png";
 import "./design/theme.css";
 import { ThemeProvider } from "@/scope";
 import { Toaster } from "@/components/ui/sonner";
@@ -294,10 +293,8 @@ function App() {
           >
             <aside>
               <div data-tauri-drag-region className="brand">
-                <div>
-                  <img src={isDark ? whiteMark : colorMark} alt="" />
-                </div>
-                <b>whzhuke</b>
+                <img src={appIcon} alt="" />
+                <b>{settings.navLocale === "en" ? "Flux" : "逐科流光"}</b>
               </div>
               <nav
                 aria-label="主导航"
@@ -344,7 +341,7 @@ function App() {
               <div className="identity">
                 <div>
                   <Box />
-                  <span>逐科 Clash</span>
+                  <span>{settings.navLocale === "en" ? "Version" : "客户端版本"}</span>
                 </div>
                 <small>v{s.appVersion || "…"}</small>
               </div>

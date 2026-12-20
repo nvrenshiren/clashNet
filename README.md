@@ -1,16 +1,18 @@
-# 逐科 Clash · clashNet
+<img src="src-tauri/icons/128x128.png" alt="" width="72" height="72">
+
+# 逐科流光 · Flux
 
 [![Desktop CI](https://github.com/nvrenshiren/clashNet/actions/workflows/desktop.yml/badge.svg)](https://github.com/nvrenshiren/clashNet/actions/workflows/desktop.yml)
 [![GitHub Release](https://img.shields.io/github/v/release/nvrenshiren/clashNet)](https://github.com/nvrenshiren/clashNet/releases/latest)
 [English](README.en.md)
 
-逐科 / whzhuke 的跨平台桌面代理客户端。Rust + Tauri 2 管理内核、配置、系统代理与后台生命周期，独立的 Mihomo 进程负责转发。界面由 React、TypeScript 和逐科设计系统 2.0.0 构建。
+逐科流光是逐科 / whzhuke 推出的跨平台桌面代理客户端。Rust + Tauri 2 管理内核、配置、系统代理与后台生命周期，独立的 Mihomo 进程负责转发。界面由 React、TypeScript 和逐科设计系统 2.0.0 构建。
 
 **[下载最新正式版本](https://github.com/nvrenshiren/clashNet/releases/latest)** · [所有发行版](https://github.com/nvrenshiren/clashNet/releases) · [构建状态](https://github.com/nvrenshiren/clashNet/actions)
 
 ## 应用预览
 
-![逐科 Clash 浅色模式网络概览](docs/preview-light.png)
+![逐科流光浅色模式网络概览](docs/preview-light.png)
 
 | 深色模式 | 代理节点 |
 | --- | --- |
@@ -31,7 +33,9 @@
 
 ## 第一次使用
 
-1. 从[最新发行版](https://github.com/nvrenshiren/clashNet/releases/latest)选择系统和架构对应的安装包。Windows x64 使用 NSIS 安装包（需要 WebView2），Apple 芯片 Mac（ARM64）使用 DMG，Linux x64 使用 DEB 或 AppImage。首次正式发行前可从源码构建。
+从 0.4.4 起，产品名称统一为「逐科流光」（Flux）。从 0.4.3 升级时，先在托盘退出旧版。应用沿用原数据目录，支持读取旧备份和订阅导入链接。安装名称和可执行文件名已更换，升级后请核对系统快捷方式和开机启动项。
+
+1. 从[最新发行版](https://github.com/nvrenshiren/clashNet/releases/latest)选择系统和架构对应的安装包。Windows x64 使用 NSIS 安装包（需要 WebView2），Apple 芯片 Mac（ARM64）使用 DMG，Linux x64 使用 DEB 或 AppImage。
 2. 启动后默认使用「本地直连」并开启内核。混合端口默认为 `127.0.0.1:17890`，同时接受 HTTP 和 SOCKS5。应用不会自动打开系统代理或 TUN。点击电源图标可停止或启动内核。
 3. 从「导入配置」输入可信的订阅地址、选择本地文件或粘贴配置和节点。导入只加入列表，点击「使用配置」才会切换。单份配置最大 8 MiB，使用 UTF-8。订阅地址、节点凭据与配置明文保存在当前用户的应用数据目录，勿公开共享。
 4. 在「代理节点」选择策略组和节点。支持搜索、按延迟排序和手动测速，测速会访问 `https://www.gstatic.com/generate_204`。规则模式按策略分流，全局模式使用 GLOBAL 组，直连模式绕开远程节点。
@@ -43,8 +47,8 @@
 | 平台 | 系统代理实现 | 构建目标 | 当前验证 |
 | --- | --- | --- | --- |
 | Windows | 当前用户 Internet Settings 与 WinINet 通知 | x64 · NSIS | 历史版本已实测独立程序，当前版本见验证记录 |
-| macOS | 默认网络接口对应的 networksetup 网络服务 | Apple Silicon（ARM64）、Intel（x64）· DMG | 命令模拟测试，GitHub 原生构建待运行 |
-| Linux | GNOME / Unity 的 GSettings | x64 · DEB、AppImage | 命令模拟测试，GitHub 原生构建待运行 |
+| macOS | 默认网络接口对应的 networksetup 网络服务 | Apple Silicon（ARM64）· DMG | 系统命令模拟测试，实机验证见验证记录 |
+| Linux | GNOME / Unity 的 GSettings | x64 · DEB、AppImage | 系统命令模拟测试，实机验证见验证记录 |
 
 其他 Linux 桌面可手动设置混合端口。存在 PAC 脚本、已有认证代理或权限不足时，部分系统代理操作会被拒绝。默认在第三方改写后放弃恢复。若主动启用代理守卫，应用会每两秒检查并尝试重新接管。强制终止后请重开应用，让启动恢复逻辑检查备份。代理无法使用时，可在系统网络设置中核对代理地址和端口。
 
@@ -63,7 +67,7 @@
 
 - 顶栏上的剪贴板菜单可以复制本机代理地址或 PowerShell、CMD、Bash 命令。复制后不会自动执行。
 
-- 导入框支持粘贴 HTTP(S) 订阅、Clash 安装链接、节点分享链接或配置文本。安装包声明独立的 `whzhuke-clash://install-config?url=<编码后的订阅地址>&name=<名称>` 协议。外部链接需要在导入框确认。自动更新周期按分钟设置，0 关闭。
+- 导入框支持粘贴 HTTP(S) 订阅、Clash 安装链接、节点分享链接或配置文本。安装包声明 `flux-desktop://install-config?url=<编码后的订阅地址>&name=<名称>` 协议，兼容旧版 `whzhuke-clash://` 链接。外部链接需要在导入框确认。自动更新周期按分钟设置，0 关闭。
 - 点击编辑配置，可以设置请求方式、预览、格式化、导出、查看二维码、编写覆写与脚本、配置代理链。规则与节点列表助手支持前置、后置和删除。全局扩展先于单配置扩展执行。仅运行可信脚本。
 - 活动连接的第一列可打开详情，行尾图标可以生成分流规则。规则保存到单配置扩展，订阅下载不会清除它。复杂规则在配置编辑中维护。
 - 在应用设置的「备份与恢复」管理配置快照。JSON 备份含原始订阅、凭据、扩展与网络选项，未加密。恢复会替换配置库，需停止内核。使用已有的 HTTPS WebDAV 目录，可选择仅在本次运行期间按 1 至 720 小时间隔上传。密码只留在内存中，退出后需重新授权。请定期清理备份。
@@ -76,7 +80,7 @@
 
 「应用设置 → 客户端更新」读取 GitHub 最新正式发行的 [latest.json](https://github.com/nvrenshiren/clashNet/releases/latest/download/latest.json)，按系统、架构和安装包类型选择更新。确认安装之前会校验 Tauri 签名及绑定版本，安装时停止内核并恢复代理。也可点击「查看发行版本」手动下载安装包。
 
-发行仓库须具备匿名下载能力。首个签名正式发行完成后，在线更新开始提供有效版本信息。Windows 发行包支持 NSIS 更新，macOS 支持应用包更新，Linux 支持 DEB 和 AppImage 更新。Windows 已准备 SignPath Foundation 免费代码签名接入，待基金会批准后启用。macOS 公证仍需相应平台证书。参见[代码签名策略（Code signing policy）](docs/code-signing.md)及[隐私说明](docs/privacy.md)。
+发行仓库须具备匿名下载能力。Windows 发行包支持 NSIS 更新，macOS 支持应用包更新，Linux 支持 DEB 和 AppImage 更新。Windows 已准备 SignPath Foundation 免费代码签名接入，待基金会批准后启用。macOS 公证仍需相应平台证书。参见[代码签名策略（Code signing policy）](docs/code-signing.md)及[隐私说明](docs/privacy.md)。
 
 ## 从源码构建
 
@@ -105,7 +109,7 @@ pnpm exec tauri bundle --ci --bundles deb,appimage
 
 ## GitFlow 与自动发行
 
-采用 `main`、`develop`、`feature/*`、`release/*`、`hotfix/*` 分支。新版本以 `src-tauri/Cargo.toml` 中的版本为准，合入 `main` 后由 Actions 自动生成对应标签、平台安装包、签名、SHA-256 清单和 `latest.json`。完整分支流程、签名 Secret 配置和首次提交步骤见[发行与 GitFlow](CONTRIBUTING.md#发行与-gitflow)。
+采用 `main`、`develop`、`feature/*`、`release/*`、`hotfix/*` 分支。新版本以 `src-tauri/Cargo.toml` 中的版本为准，合入 `main` 后由 Actions 自动生成对应标签、平台安装包、签名、SHA-256 清单和 `latest.json`。完整分支流程与签名 Secret 配置见[发行与 GitFlow](CONTRIBUTING.md#发行与-gitflow)。
 
 ## 工程验证
 

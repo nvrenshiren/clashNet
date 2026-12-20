@@ -17,6 +17,8 @@ use tauri_plugin_deep_link::DeepLinkExt;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 use tauri_plugin_opener::OpenerExt;
 
+pub const TRAY_ICON: tauri::image::Image<'static> = tauri::include_image!("icons/tray.png");
+
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 enum TrayClick {
@@ -31,6 +33,8 @@ enum TrayClick {
 enum TrayColor {
     #[default]
     Brand,
+    #[cfg(target_os = "macos")]
+    System,
     White,
     Dark,
 }
@@ -51,6 +55,9 @@ impl Default for Preferences {
             shortcuts: vec![String::new(); 8],
             resident: true,
             click: TrayClick::Open,
+            #[cfg(target_os = "macos")]
+            icon: TrayColor::System,
+            #[cfg(not(target_os = "macos"))]
             icon: TrayColor::Brand,
             speed: true,
         }
@@ -90,9 +97,7 @@ fn style_tray(app: &AppHandle, p: &Preferences) {
         return;
     };
     let _ = tray.set_show_menu_on_left_click(p.click == TrayClick::Menu);
-    let Some(image) = app.default_window_icon() else {
-        return;
-    };
+    let image = TRAY_ICON;
     let mut bytes = image.rgba().to_vec();
     if !matches!(p.icon, TrayColor::Brand) {
         let shade = if matches!(p.icon, TrayColor::White) {
@@ -104,11 +109,11 @@ fn style_tray(app: &AppHandle, p: &Preferences) {
             pixel[..3].fill(shade)
         }
     }
-    let _ = tray.set_icon(Some(tauri::image::Image::new_owned(
-        bytes,
-        image.width(),
-        image.height(),
-    )));
+    let icon = tauri::image::Image::new_owned(bytes, image.width(), image.height());
+    #[cfg(target_os = "macos")]
+    let _ = tray.set_icon_with_as_template(Some(icon), matches!(p.icon, TrayColor::System));
+    #[cfg(not(target_os = "macos"))]
+    let _ = tray.set_icon(Some(icon));
 }
 pub fn speed(app: &AppHandle) -> bool {
     app.try_state::<Desktop>()
@@ -158,7 +163,7 @@ pub fn setup(app: &AppHandle, dir: PathBuf, smoke: bool) -> Result<(), Box<dyn s
     let handle = app.clone();
     app.deep_link().on_open_url(move |event| {
         if let Some(url) = event.urls().first()
-            && url.scheme() == "whzhuke-clash"
+            && matches!(url.scheme(), "flux-desktop" | "whzhuke-clash")
         {
             if let Ok(mut slot) = handle.state::<Desktop>().incoming.lock() {
                 *slot = Some(url.to_string());
@@ -511,7 +516,7 @@ fn perform(app: AppHandle, cmd: Command) -> Result<Value, String> {
             }
             v["arch"] = json!(std::env::consts::ARCH);
             if let Some(path) = rfd::FileDialog::new()
-                .set_file_name("whzhuke-clash.json")
+                .set_file_name("flux-diagnostics.json")
                 .save_file()
             {
                 atomic_write(

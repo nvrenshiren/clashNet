@@ -1,6 +1,6 @@
 [package]
-name = "whzhuke-clash"
-version = "0.4.3"
+name = "flux-desktop"
+version = "0.4.4"
 edition = "2024"
 rust-version = "1.90"
 publish = false

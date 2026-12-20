@@ -84,7 +84,7 @@ export type Download = {
   nodesOnly?: boolean;
 };
 export const defaults: Download = {
-  agent: "clash.meta/whzhuke",
+  agent: "clash.meta/flux",
   timeout: 25,
   interval: 0,
   route: "direct",
@@ -238,7 +238,7 @@ export async function run<T>(action: Action): Promise<T> {
   if (native) return invoke<T>("execute", { action });
   if (import.meta.env.DEV)
     return (await import("./preview")).preview(action) as T;
-  throw Error("请从逐科 Clash 桌面客户端打开");
+  throw Error("请从逐科流光桌面客户端打开");
 }
 export const empty: Status = {
   running: false,

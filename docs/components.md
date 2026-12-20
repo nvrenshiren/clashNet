@@ -1,6 +1,6 @@
-# 逐科 Clash 组件核对
+# 逐科流光组件核对
 
-逐科 Clash 使用逐科设计系统 2.0.0 的 shadcn/ui 版本。上游版本固定在 `61fd0d5ea357e0eb92de954eb28b44afd18f597c`。从 `preview/shadcn/components/ui` 引入 27 个组件模块，连同 [许可](../src/design/LICENSE.md)、主题 token 和品牌图片按原始字节保留。路径和 SHA-256 见[来源清单](../src/design/source.json)。
+逐科流光使用逐科设计系统 2.0.0 的 shadcn/ui 版本。上游版本固定在 `61fd0d5ea357e0eb92de954eb28b44afd18f597c`。从 `preview/shadcn/components/ui` 引入 27 个组件模块，连同 [许可](../src/design/LICENSE.md)、主题 token 和品牌图片按原始字节保留。路径和 SHA-256 见[来源清单](../src/design/source.json)。
 
 ## 页面与组件
 
@@ -57,6 +57,6 @@
 
 ## 浏览器演示截图
 
-以下截图来自 0.4.1 的演示环境。界面外观与当前版本一致。
+以下截图来自逐科流光 0.4.4 的浏览器演示环境。
 
 [浅色概览](preview-light.png) · [深色概览](preview-dark.png) · [八页对照](preview-pages.png) · [格式识别与说明](preview-formats.png) · [批量分流预览](preview-rules-import.png) · [概览卡片](preview-custom.png) · [TUN 表单](preview-tun.png) · [窄窗口](preview-compact.png) · [节点](preview-nodes.png) · [订阅](preview-profiles.png) · [连接](preview-connections.png) · [深色网络设置](preview-network.png)

@@ -44,7 +44,7 @@ pub enum Op {
 fn client() -> Result<Client> {
     Ok(Client::builder()
         .https_only(true)
-        .user_agent("whzhuke-clash")
+        .user_agent("flux-desktop")
         .connect_timeout(Duration::from_secs(12))
         .timeout(Duration::from_secs(120))
         .build()?)

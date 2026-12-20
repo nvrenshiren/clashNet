@@ -16,7 +16,7 @@ struct Live {
     choices: Mutex<String>,
 }
 pub fn attach(app: &AppHandle, menu: &Menu<Wry>) -> tauri::Result<()> {
-    let traffic = MenuItem::with_id(app, "speed", "逐科 Clash", false, None::<&str>)?;
+    let traffic = MenuItem::with_id(app, "speed", "逐科流光", false, None::<&str>)?;
     let groups = Submenu::with_id(app, "groups", "切换策略组节点", true)?;
     menu.append(&traffic)?;
     menu.append(&groups)?;
@@ -116,7 +116,7 @@ pub fn status(app: &AppHandle, v: &Value) {
     };
     let _ = live.traffic.set_text(&label);
     if let Some(tray) = app.tray_by_id("main") {
-        let _ = tray.set_tooltip(Some(format!("逐科 Clash · {label}")));
+        let _ = tray.set_tooltip(Some(format!("逐科流光 · {label}")));
     }
 }
 pub fn refresh(app: &AppHandle, v: &Value) -> tauri::Result<()> {

@@ -21,12 +21,12 @@ try {
     } finally { Pop-Location }
 
     $release = Join-Path $metadata.target_directory 'release'
-    $binary = Join-Path $release 'whzhuke-clash.exe'
-    $installer = Join-Path $release "bundle/nsis/逐科 Clash_$($version)_x64-setup.exe"
+    $binary = Join-Path $release 'flux-desktop.exe'
+    $installer = Join-Path $release "bundle/nsis/逐科流光_$($version)_x64-setup.exe"
 
     function Assert-PeVersion([string]$File) {
         $info = (Get-Item -LiteralPath $File).VersionInfo
-        if ($info.ProductName -cne '逐科 Clash' -or
+        if ($info.ProductName -cne '逐科流光' -or
             $info.ProductVersion -cne $version -or
             $info.FileVersion -cne $version) {
             throw "文件产品名或版本不匹配：$File"
@@ -60,14 +60,18 @@ try {
         return $path
     }
 
-    function Assert-EmbeddedApp([string]$Bundle, [string]$Expected, [string]$Stage) {
+    function Expand-EmbeddedApp([string]$Bundle, [string]$Stage) {
         $extract = New-EmptyStage $Stage
         $archiveTool = Get-Command 7z.exe -CommandType Application -ErrorAction SilentlyContinue
         $sevenZip = if ($archiveTool) { $archiveTool.Source } else { Join-Path $env:ProgramFiles '7-Zip/7z.exe' }
         if (!(Test-Path -LiteralPath $sevenZip -PathType Leaf)) { throw '需要 7-Zip 核验 NSIS 内的应用程序。' }
-        & $sevenZip e -y "-o$extract" $Bundle 'whzhuke-clash.exe' | Out-Null
+        & $sevenZip e -y "-o$extract" $Bundle 'flux-desktop.exe' | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'NSIS 内应用程序解包失败。' }
-        $embedded = Join-Path $extract 'whzhuke-clash.exe'
+        return Join-Path $extract 'flux-desktop.exe'
+    }
+
+    function Assert-EmbeddedApp([string]$Bundle, [string]$Expected, [string]$Stage) {
+        $embedded = Expand-EmbeddedApp $Bundle $Stage
         Assert-FoundationSignature $embedded
         if ((Get-FileHash -LiteralPath $embedded).Hash -ne (Get-FileHash -LiteralPath $Expected).Hash) {
             throw '安装包内的应用程序与 SignPath 签名版本不一致。'
@@ -76,13 +80,15 @@ try {
 
     if ($Step -eq 'PrepareApp') {
         Assert-PeVersion $binary
-        if ((Get-AuthenticodeSignature -LiteralPath $binary).Status -ne 'NotSigned') {
+        Assert-PeVersion $installer
+        # Tauri 完成封装后会还原工作目录中的 EXE，只有包内的 EXE 保留 NSIS 标记。
+        $embedded = Expand-EmbeddedApp $installer 'unsigned-app'
+        Assert-PeVersion $embedded
+        if ((Get-AuthenticodeSignature -LiteralPath $embedded).Status -ne 'NotSigned') {
             throw '首次提交给 SignPath 的应用程序应为本次构建的未签名文件。'
         }
-        $stage = New-EmptyStage 'unsigned-app'
-        Copy-Item -LiteralPath $binary -Destination (Join-Path $stage 'whzhuke-clash.exe')
     } elseif ($Step -eq 'PackageApp') {
-        $signedApp = Join-Path $work 'signed-app/whzhuke-clash.exe'
+        $signedApp = Join-Path $work 'signed-app/flux-desktop.exe'
         Assert-FoundationSignature $signedApp
         Copy-Item -LiteralPath $signedApp -Destination $binary -Force
 
@@ -96,10 +102,10 @@ try {
         Assert-PeVersion $installer
         Assert-EmbeddedApp $installer $signedApp 'verify-unsigned-installer'
         $stage = New-EmptyStage 'unsigned-installer'
-        Copy-Item -LiteralPath $installer -Destination (Join-Path $stage 'whzhuke-clash-setup.exe')
+        Copy-Item -LiteralPath $installer -Destination (Join-Path $stage 'flux-desktop-setup.exe')
     } else {
-        $signedApp = Join-Path $work 'signed-app/whzhuke-clash.exe'
-        $signedInstaller = Join-Path $work 'signed-installer/whzhuke-clash-setup.exe'
+        $signedApp = Join-Path $work 'signed-app/flux-desktop.exe'
+        $signedInstaller = Join-Path $work 'signed-installer/flux-desktop-setup.exe'
         Assert-FoundationSignature $signedApp
         Assert-FoundationSignature $signedInstaller
         Assert-EmbeddedApp $signedInstaller $signedApp 'verify-signed-installer'

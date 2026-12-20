@@ -70,7 +70,7 @@ export function ClientUpdate({ close }: { close: () => void }) {
     : 0;
   return (
     <Modal
-      title="逐科 Clash 更新"
+      title="逐科流光更新"
       open
       close={() => {
         if (!busy) close();
@@ -86,7 +86,7 @@ export function ClientUpdate({ close }: { close: () => void }) {
           )}
         </div>
         <div className="row">
-          <small className="grow">GitHub Releases · nvrenshiren/clashNet</small>
+          <small className="grow">逐科流光 · GitHub Releases</small>
           <Button
             variant="outline"
             disabled={!native || busy}

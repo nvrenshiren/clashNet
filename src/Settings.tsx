@@ -275,7 +275,7 @@ export function Settings() {
         </div>
       </Card>
       <Card
-        hidden={!match("关于 内核 更新 版本 Mihomo 帮助 逐科")}
+        hidden={!match("关于 内核 更新 版本 Mihomo 帮助 逐科流光 Flux")}
         className="panel"
       >
         <h2>
@@ -284,7 +284,7 @@ export function Settings() {
         </h2>
         <div>
           <span>
-            逐科 Clash<small>whzhuke · {s.platform}</small>
+            逐科流光<small>Flux · {s.platform}</small>
           </span>
           <div className="row">
             <code>v{s.appVersion}</code>
@@ -320,7 +320,7 @@ export function Settings() {
             variant="outline"
             onClick={() =>
               copy(
-                "逐科 Clash v" +
+                "逐科流光 v" +
                   s.appVersion +
                   " · Mihomo " +
                   s.version +

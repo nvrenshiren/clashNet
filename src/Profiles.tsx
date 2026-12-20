@@ -60,7 +60,7 @@ export function installLink(value: string) {
   try {
     const u = new URL(value.trim());
     if (
-      !["clash:", "clash-verge:", "whzhuke-clash:"].includes(u.protocol) ||
+      !["clash:", "clash-verge:", "flux-desktop:", "whzhuke-clash:"].includes(u.protocol) ||
       u.hostname !== "install-config"
     )
       return;

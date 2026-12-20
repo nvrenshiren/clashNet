@@ -38,11 +38,18 @@ pub enum Op {
 }
 fn valid(file: &str) -> bool {
     file.len() <= 100
-        && file.starts_with("whzhuke-")
+        && (file.starts_with("flux-") || file.starts_with("whzhuke-"))
         && file.ends_with(".json")
         && file
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c))
+}
+fn backup_key(file: &str) -> (&str, &str) {
+    // 按时间倒序混排新版与旧版备份，同名时间保留不同前缀的文件。
+    (
+        file.split_once('-').map_or(file, |(_, suffix)| suffix),
+        file,
+    )
 }
 fn folder(dir: &Path) -> Result<PathBuf> {
     let p = dir.join("backups");
@@ -51,7 +58,7 @@ fn folder(dir: &Path) -> Result<PathBuf> {
 }
 fn filename() -> String {
     format!(
-        "whzhuke-{}-{}.json",
+        "flux-{}-{}.json",
         chrono::Utc::now().format("%Y%m%d-%H%M%S"),
         &uuid::Uuid::new_v4().simple().to_string()[..8]
     )
@@ -65,7 +72,7 @@ fn local_files(dir: &Path) -> Result<Vec<String>> {
             files.push(name);
         }
     }
-    files.sort_unstable_by(|a, b| b.cmp(a));
+    files.sort_unstable_by(|a, b| backup_key(b).cmp(&backup_key(a)));
     Ok(files)
 }
 pub fn snapshot(dir: &Path, cfg: &Settings) -> Result<()> {
@@ -105,7 +112,7 @@ fn dav_files(bytes: &[u8]) -> Result<Vec<String>> {
             _ => {}
         }
     }
-    files.sort_unstable_by(|a, b| b.cmp(a));
+    files.sort_unstable_by(|a, b| backup_key(b).cmp(&backup_key(a)));
     files.dedup();
     Ok(files)
 }
@@ -211,7 +218,7 @@ pub fn process(
         }
         Op::Import => {
             let Some(p) = rfd::FileDialog::new()
-                .add_filter("逐科备份", &["json"])
+                .add_filter("逐科流光备份", &["json"])
                 .pick_file()
             else {
                 return Ok(Outcome::Done(Value::Null));
@@ -322,6 +329,15 @@ mod tests {
         let cfg = Settings::default();
         snapshot(d.path(), &cfg)?;
         let f = local_files(d.path())?.remove(0);
+        assert!(f.starts_with("flux-"));
+        let legacy = "whzhuke-20200101-000000-12345678.json".to_owned();
+        let dir = folder(d.path())?;
+        fs::copy(dir.join(&f), dir.join(&legacy))?;
+        assert_eq!(local_files(d.path())?, [f.clone(), legacy.clone()]);
+        assert!(matches!(
+            process(d.path(), Op::Restore, Some(legacy), None, &cfg)?,
+            Outcome::Restore(_)
+        ));
         assert!(matches!(
             process(d.path(), Op::Restore, Some(f.clone()), None, &cfg)?,
             Outcome::Restore(_)

@@ -1,27 +1,25 @@
 # 验证记录
 
-## 当前工作树
+## 逐科流光 0.4.4
 
-Windows x64，2026-12-19，逐科 Clash 0.4.3。测试与发行命令统一见[开发与验证](../CONTRIBUTING.md)。
+2026-12-20，Windows x64 本地工作树。命令见[开发与验证](../CONTRIBUTING.md)。
 
 | 检查 | 结果与范围 |
 | --- | --- |
-| Rust 格式检查、严格 Clippy、全目标检查 | 通过 |
-| Rust 测试 | 35 项通过。实际 Mihomo 回环转发、规则导入、DNS 策略和 MRS 还原均覆盖。外接引擎会话及 sing-box SRS 两项需要额外官方归档，本次明确排除 |
-| 逐科组件检查、TypeScript、Vite | 通过。27 个组件模块摘要一致，主脚本 733.13 kB，Vite 提示分块超过 500 kB |
-| Chromium 交互 | 27 项通过，包含默认右键行为、GitHub 更新入口及各页面 |
-| 布局巡检 | 562 个视图中浅色 740 宽度导入折叠项一次出现 3 像素瞬时溢出提示；增加布局完成等待后浅色 281 个视图复验无异常。当前更新弹窗的各主题尺寸均通过 |
-| GitHub 发行规划 | `node --test tests/github-release.mjs` 三项通过，覆盖开发分支、版本重复、草稿、降版本及标签冲突；`actionlint` 工作流检查通过 |
-| 更新清单 | 临时测试密钥和模拟平台文件验证九种平台键的清单生成、摘要、版本签名及篡改拒绝；使用真实发行公钥独立验证 Windows NSIS 签名与绑定版本 |
-| Windows x64 发行构建 | Tauri 2.12 Rust 与 API 2.12.5 对齐后签名构建通过。独立程序及安装包已核对 SHA-256，安装包含更新签名 |
+| Rust | 格式、严格 Clippy 和全目标检查通过。35 项测试通过，包含新旧备份混排与恢复。外接引擎会话和 sing-box SRS 两项需要额外官方归档，本次排除 |
+| 设计系统与前端 | 逐科设计系统 27 个组件模块校验、原生控件检查、TypeScript 和 Vite 构建通过。主脚本 733.20 kB，Vite 提示超过 500 kB |
+| Chromium | 27 项通过，覆盖窗口标题、产品图标、旧版与新版导入链接、主题和各页面。见[演示截图](components.md#浏览器演示截图) |
+| Windows WebView2 | 独立测试实例通过关窗驻留、回环转发、规则导入、远程规则集和退出释放端口检查。见[浅色](windows.png)和[深色](windows-dark.png)截图 |
+| 平台资源 | 检查了 Windows 多尺寸 ICO、macOS ICNS 文件结构、Linux PNG 尺寸与桌面入口模板，以及独立的透明托盘图标 |
+| 发行 | GitHub 发行规划脚本 3 项测试通过。本地生成 Windows x64 主程序和 NSIS 安装包，主程序、安装包与包内 EXE 的产品名和版本均为逐科流光 0.4.4。已核对主程序和安装包的 B2 图标 |
 
-目标 GitHub 仓库的首次发布已获得授权。当前已完成 GitHub CLI 登录和 Tauri 更新签名 Secrets 配置，项目采用 MIT 许可。SignPath 免费签名接入待基金会审核批准，首次发行将使用 Tauri 更新签名。真实跨平台发行结果以 [GitHub Actions](https://github.com/nvrenshiren/clashNet/actions) 和 [Releases](https://github.com/nvrenshiren/clashNet/releases) 为准。
+本地主程序和安装包均生成了 SHA-256 清单和绑定 0.4.4 的 Tauri 分离签名，已使用仓库公钥和 minisign 独立验签。SignPath 本地预处理已验证可提取带 NSIS 标记的程序，未提交签名请求，两个文件均无 Windows Authenticode 签名。
 
-现有桌面实例在运行，未重新启动新版进行 WebView2 原生安装与更新验证。macOS 和 Linux 的 GitHub 原生构建、实际安装和在线更新仍待工作流及实机验收。Windows 安装包含 Tauri 更新签名，尚未配置平台 Authenticode 签名；macOS 尚未配置 Developer ID 和公证。
+为保留正在运行的旧版代理连接，WebView2 测试使用独立应用标识、临时数据目录和端口 37890。正式版默认端口仍为 17890。本次未覆盖旧版原地安装升级或在线更新，也未在 macOS 和 Linux 上构建或实机验收。正式版本以 [GitHub Releases](https://github.com/nvrenshiren/clashNet/releases) 为准，签名情况见[签名策略](code-signing.md)。
 
 ## 已有实测依据
 
-- 0.4.2 与 0.4.1 在 Windows 验证浏览器界面全部主页面及常用弹窗，包括右键策略、深浅主题与窄窗口。保留的[演示截图](components.md#浏览器演示截图)来自 0.4.1。
+- [0.4.3](https://github.com/nvrenshiren/clashNet/releases/tag/v0.4.3) 已发布 Windows x64、macOS Apple Silicon 和 Linux x64 安装包。该版本的构建结果仅适用于更名前的版本。
 - 0.4.0 于 2026-12-18 经 Mihomo v1.19.35 实测多格式订阅、批量与远程规则、MRS 与 SRS 还原，以及经本机认证 SOCKS 使用 sing-box、Xray、V2Ray 进行回环 HTTP 转发。Windows WebView2 已实测默认关窗后的继续转发、订阅、备份、规则集和明确退出释放端口。当时的外接引擎验证使用已准备的官方归档。
 
 ## 验证边界

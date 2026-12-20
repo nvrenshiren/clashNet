@@ -1,3 +1,10 @@
 {
-  "productName": "whzhuke Clash"
+  "productName": "Flux Desktop",
+  "bundle": {
+    "linux": {
+      "deb": {
+        "desktopTemplate": "flux.desktop.hbs"
+      }
+    }
+  }
 }

@@ -23,7 +23,7 @@ const cargoLock = await readFile("src-tauri/Cargo.lock", "utf8");
 const version = /^version = "(\d+\.\d+\.\d+)"$/m.exec(cargoManifest)?.[1];
 if (
   !version ||
-  !cargoLock.includes('name = "whzhuke-clash"\nversion = "' + version + '"')
+  !cargoLock.includes('name = "flux-desktop"\nversion = "' + version + '"')
 )
   throw Error("Cargo.toml 与 Cargo.lock 的正式版本必须一致");
 if (
@@ -34,7 +34,7 @@ if (
 )
   throw Error("更新源、公钥或签名版本校验配置有误");
 const tag = "v" + version;
-const prefix = "whzhuke-clash-" + tag;
+const prefix = "flux-desktop-" + tag;
 const targets = {
   "windows-x64": {
     host: ["win32", "x64"],
@@ -193,9 +193,9 @@ async function collect(target, signed) {
     const outputPath = join(dir, name);
     await copyFile(original, outputPath);
     checksums.push((await hash(outputPath)) + "  " + name);
-    if (signed && file.keys) {
-      // 旧版 Tauri bundler 可能不为 DEB 生成签名，新版更新插件支持 DEB 安装。
-      if (file.dir === "deb") {
+    if (signed) {
+      // DMG 用于手动安装，部分 bundler 也不会为 DEB 自动生成签名。
+      if (file.dir === "dmg" || file.dir === "deb") {
         const hasSignature = await stat(original + ".sig")
           .then((s) => s.isFile())
           .catch((error) => {
@@ -260,25 +260,23 @@ async function createManifest(input, outputDir) {
         .split(/\r?\n/);
       for (const file of spec.files) {
         const name = assetName(target, file);
-        for (const candidate of [name, ...(file.keys ? [name + ".sig"] : [])]) {
+        for (const candidate of [name, name + ".sig"]) {
           const source = join(folder, candidate);
           const digest = (await hash(source)) + "  " + candidate;
           if (!sums.includes(digest)) throw Error("产物摘要不符 " + candidate);
           await copyFile(source, join(outputDir, candidate));
           checksums.push(digest);
         }
-        if (file.keys) {
-          const signature = (
-            await readFile(join(outputDir, name + ".sig"), "utf8")
-          ).trim();
-          await verifySignature(join(outputDir, name), signature, work);
-          for (const key of file.keys) {
-            if (platforms[key]) throw Error("重复的更新平台 " + key);
-            platforms[key] = {
-              signature,
-              url: releasePage + "/download/" + tag + "/" + name,
-            };
-          }
+        const signature = (
+          await readFile(join(outputDir, name + ".sig"), "utf8")
+        ).trim();
+        await verifySignature(join(outputDir, name), signature, work);
+        for (const key of file.keys ?? []) {
+          if (platforms[key]) throw Error("重复的更新平台 " + key);
+          platforms[key] = {
+            signature,
+            url: releasePage + "/download/" + tag + "/" + name,
+          };
         }
       }
     }
@@ -302,7 +300,7 @@ async function createManifest(input, outputDir) {
     const manifest = {
       version,
       notes:
-        "逐科 Clash " +
+        "逐科流光 " +
         tag +
         " · GitHub Releases" +
         (process.env.WINDOWS_SIGNPATH === "true"
@@ -340,7 +338,7 @@ async function publish(input, outputDir) {
       process.env.GITHUB_SHA,
       "--draft",
       "--title",
-      "逐科 Clash " + tag,
+      "逐科流光 " + tag,
       "--generate-notes",
       "--notes",
       process.env.WINDOWS_SIGNPATH === "true"

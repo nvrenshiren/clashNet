@@ -5,6 +5,9 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByText("内核运行中")).toBeVisible();
 });
 test("概览、明暗主题、窄窗口和页面导航", async ({ page }, testInfo) => {
+  await expect(page).toHaveTitle("逐科流光");
+  await expect(page.locator(".brand b")).toHaveText("逐科流光");
+  await expect(page.locator(".brand img")).toHaveJSProperty("naturalWidth", 128);
   const shot = async (name: string) =>
     page.screenshot({
       animations: "disabled",

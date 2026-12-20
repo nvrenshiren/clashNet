@@ -29,7 +29,7 @@ impl Default for Options {
         Self {
             interval: 0,
             timeout: 25,
-            agent: "clash.meta/whzhuke".into(),
+            agent: "clash.meta/flux".into(),
             route: Route::Direct,
             insecure: false,
             nodes_only: false,

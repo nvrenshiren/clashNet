@@ -147,7 +147,7 @@ test("演示环境的 Windows 应用豁免确认及 GitHub 更新入口", async 
   await btn(page, "关闭").click();
   await btn(page, "客户端更新").click();
   await expect(
-    page.getByText("GitHub Releases · nvrenshiren/clashNet"),
+    page.getByText("逐科流光 · GitHub Releases"),
   ).toBeVisible();
   await expect(btn(page, "检查客户端更新")).toBeDisabled();
   await expect(btn(page, "查看发行版本")).toBeDisabled();

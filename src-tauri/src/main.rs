@@ -84,9 +84,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         .setup(|app| {
             let smoke = std::env::args_os().any(|a| a == "--smoke-test");
             let dir = if smoke {
-                let tmp = tempfile::Builder::new()
-                    .prefix("whzhuke-smoke-")
-                    .tempdir()?;
+                let tmp = tempfile::Builder::new().prefix("flux-smoke-").tempdir()?;
                 let path = tmp.path().to_owned();
                 app.manage(tmp);
                 path
@@ -97,7 +95,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
             let state = State::new(std::sync::Mutex::new(App::open(dir.clone())?));
             app::watch(&state);
             app.manage(state);
-            let open = MenuItem::with_id(app, "open", "打开逐科 Clash", true, None::<&str>)?;
+            let open = MenuItem::with_id(app, "open", "打开逐科流光", true, None::<&str>)?;
             let exit = MenuItem::with_id(app, "exit", "退出并恢复代理", true, None::<&str>)?;
             let menu = Menu::new(app)?;
             menu.append(&open)?;
@@ -114,10 +112,9 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
                 menu.append(&MenuItem::with_id(app, id, name, true, None::<&str>)?)?;
             }
             menu.append(&exit)?;
-            let icon = app.default_window_icon().ok_or("找不到应用图标")?.clone();
             TrayIconBuilder::with_id("main")
-                .icon(icon)
-                .tooltip("逐科 Clash")
+                .icon(desktop::TRAY_ICON)
+                .tooltip("逐科流光")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, e| desktop::dispatch(app, e.id.as_ref()))

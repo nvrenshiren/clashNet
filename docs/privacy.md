@@ -1,6 +1,6 @@
 # 隐私说明 / Privacy Policy
 
-逐科 Clash 是在本机运行的网络代理管理工具。客户端当前没有独立的广告、遥测或运营数据收集模块。
+逐科流光是在本机运行的网络代理管理工具。客户端当前没有独立的广告、遥测或运营数据收集模块。
 
 ## 本机数据
 
@@ -27,4 +27,4 @@
 
 ## English summary
 
-whzhuke Clash runs locally and does not include a separate advertising or telemetry collection module. Subscriptions, proxy credentials, settings, logs and backups are stored on the user's device. Network communication occurs through the configured proxy, DNS, subscription and rule providers, selected network tests (including ipwho.is for IP information), GitHub release services and user-selected WebDAV endpoints. These external services and optional engines have their own privacy practices. See the table and [third-party notices](third-party.md) for the relevant destinations and components. For privacy issues, contact the maintainer through the project's GitHub Issues without posting sensitive credentials or traffic logs publicly.
+Flux runs locally and does not include a separate advertising or telemetry collection module. Subscriptions, proxy credentials, settings, logs and backups are stored on the user's device. Network communication occurs through the configured proxy, DNS, subscription and rule providers, selected network tests (including ipwho.is for IP information), GitHub release services and user-selected WebDAV endpoints. These external services and optional engines have their own privacy practices. See the table and [third-party notices](third-party.md) for the relevant destinations and components. For privacy issues, contact the maintainer through the project's GitHub Issues without posting sensitive credentials or traffic logs publicly.
