@@ -6,7 +6,9 @@
 [![GitHub Release](https://img.shields.io/github/v/release/nvrenshiren/clashNet)](https://github.com/nvrenshiren/clashNet/releases/latest)
 [English](README.en.md)
 
-逐科流光是逐科 / whzhuke 推出的跨平台桌面代理客户端。Rust + Tauri 2 管理内核、配置、系统代理与后台生命周期，独立的 Mihomo 进程负责转发。界面由 React、TypeScript 和逐科设计系统 2.0.0 构建。
+逐科流光（Flux）是逐科 / whzhuke 为 Windows、macOS 和 Linux 开发的桌面代理客户端。导入配置后，可以在同一窗口切换系统代理、查看活动连接和实时流量。首次使用时，系统代理与 TUN 需要手动开启。
+
+仓库保留 `clashNet` 名称。客户端使用 Rust 和 Tauri 2 管理配置与后台进程，Mihomo 负责转发。界面采用 React、TypeScript 和逐科设计系统。
 
 **[下载最新正式版本](https://github.com/nvrenshiren/clashNet/releases/latest)** · [所有发行版](https://github.com/nvrenshiren/clashNet/releases) · [构建状态](https://github.com/nvrenshiren/clashNet/actions)
 

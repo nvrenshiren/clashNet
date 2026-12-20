@@ -4,7 +4,11 @@
 
 [简体中文](README.md) · [Latest release](https://github.com/nvrenshiren/clashNet/releases/latest) · [Builds](https://github.com/nvrenshiren/clashNet/actions)
 
-A cross-platform desktop proxy manager built with Rust, Tauri 2, Mihomo, React and the whzhuke design system.
+Flux (逐科流光) is a desktop proxy client by whzhuke for Windows, macOS and Linux. Import a profile, switch the system proxy and inspect active connections and live traffic in one window.
+
+The repository retains the name `clashNet`. Rust and Tauri 2 manage profiles and background processes, Mihomo handles traffic and React renders the interface.
+
+[Choose a package for your platform](#installation) · [Third-party notices](docs/third-party.md)
 
 ![Network overview in light mode, using demonstration data](docs/preview-light.png)
 
