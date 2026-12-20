@@ -119,13 +119,35 @@ impl Api {
     pub fn get(&self, path: &str) -> Result<Value> {
         self.request(Method::GET, &[path], &[], None)
     }
-    // Mihomo 仅在 /memory 有订阅时采样 RSS。/connections 返回同一份采样缓存。
-    fn sample_memory(&self) -> Result<()> {
+    #[cfg(windows)]
+    pub fn restore_choices(&self, previous: &Value) -> Result<()> {
+        let current = self.get("proxies")?;
+        for (group, old) in previous["proxies"].as_object().into_iter().flatten() {
+            let new = &current["proxies"][group];
+            if old["type"] == "Selector"
+                && new["type"] == "Selector"
+                && old["now"].is_string()
+                && old["now"] != new["now"]
+                && new["all"]
+                    .as_array()
+                    .is_some_and(|names| names.contains(&old["now"]))
+            {
+                self.request(
+                    Method::PUT,
+                    &["proxies", group],
+                    &[],
+                    Some(json!({"name":old["now"]})),
+                )?;
+            }
+        }
+        Ok(())
+    }
+    fn stream(&self, route: &str) -> Result<reqwest::blocking::Response> {
         let url = self
             .base
-            .join("memory")
-            .map_err(|_| Error::Invalid("内存采样地址无效"))?;
-        let mut response = Client::builder()
+            .join(route)
+            .map_err(|_| Error::Invalid("内核订阅地址无效"))?;
+        Ok(Client::builder()
             .no_proxy()
             .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(Duration::from_secs(3))
@@ -134,8 +156,23 @@ impl Api {
             .get(url)
             .bearer_auth(&self.key)
             .send()?
-            .error_for_status()?;
+            .error_for_status()?)
+    }
+    // Mihomo 仅在 /memory 有订阅时采样 RSS。/connections 返回同一份采样缓存。
+    fn sample_memory(&self) -> Result<()> {
+        let mut response = self.stream("memory")?;
         std::io::copy(&mut response, &mut std::io::sink())?;
+        Ok(())
+    }
+    #[cfg(windows)]
+    fn stream_logs(&self, logs: Logs) -> Result<()> {
+        let response = self.stream("logs?level=debug")?;
+        for line in BufReader::new(response).lines() {
+            let row: Value = serde_json::from_str(&line?)?;
+            if let (Some(level), Some(message)) = (row["type"].as_str(), row["payload"].as_str()) {
+                record(&logs, &format!("level={level} {message}"));
+            }
+        }
         Ok(())
     }
     pub fn delay(&self, name: &str, group: bool, url: &str, timeout: u32) -> Result<Value> {
@@ -163,6 +200,15 @@ pub struct Core {
     pub logs: Logs,
     #[cfg(windows)]
     job: Option<job::Job>,
+    #[cfg(windows)]
+    helper: Option<(crate::tun::Session, String)>,
+}
+fn record(logs: &Logs, line: &str) {
+    let mut items = logs.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    if items.len() >= 500 {
+        items.pop_front();
+    }
+    items.push_back(line.chars().take(2048).collect());
 }
 fn collect(reader: impl Read + Send + 'static, logs: Logs) {
     thread::spawn(move || {
@@ -170,11 +216,7 @@ fn collect(reader: impl Read + Send + 'static, logs: Logs) {
             .lines()
             .map_while(std::result::Result::ok)
         {
-            let mut items = logs.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-            if items.len() >= 500 {
-                items.pop_front();
-            }
-            items.push_back(line.chars().take(2048).collect());
+            record(&logs, &line);
         }
     });
 }
@@ -206,9 +248,19 @@ impl Core {
             logs: Logs::default(),
             #[cfg(windows)]
             job: None,
+            #[cfg(windows)]
+            helper: None,
         })
     }
+    #[cfg(windows)]
+    pub fn uses_helper(&self) -> bool {
+        self.helper.is_some()
+    }
     pub fn version(&self) -> &str {
+        #[cfg(windows)]
+        if self.helper.is_some() {
+            return VERSION;
+        }
         self.selection
             .as_ref()
             .map_or(VERSION, |a| a.version.as_str())
@@ -224,6 +276,10 @@ impl Core {
         Ok(self.api.clone())
     }
     pub fn running(&self) -> bool {
+        #[cfg(windows)]
+        if self.helper.is_some() {
+            return true;
+        }
         self.child.is_some()
     }
     pub fn uptime(&self) -> u64 {
@@ -234,6 +290,13 @@ impl Core {
         }
     }
     pub fn crashed(&mut self) -> Result<bool> {
+        #[cfg(windows)]
+        if let Some((helper, _)) = &self.helper
+            && helper.exited(0)?
+        {
+            self.helper = None;
+            return Ok(true);
+        }
         if let Some(child) = &mut self.child
             && child.try_wait()?.is_some()
         {
@@ -269,9 +332,19 @@ impl Core {
     }
     pub fn credentials(&self) -> Result<Value> {
         self.api()?;
+        #[cfg(windows)]
+        if self.helper.is_some() {
+            return Err(Error::Invalid(
+                "TUN 授权会话期间不对外提供管理密钥，请先关闭 TUN",
+            ));
+        }
         Ok(json!({"address":self.addr,"key":self.api.key}))
     }
     pub fn live_yaml(&self) -> Result<String> {
+        #[cfg(windows)]
+        if let Some((_, yaml)) = &self.helper {
+            return Ok(yaml.clone());
+        }
         Ok(fs::read_to_string(self.dir.join("runtime.yaml"))?)
     }
     fn write(&self, content: &str) -> Result<PathBuf> {
@@ -283,6 +356,16 @@ impl Core {
         let tmp = tempfile::Builder::new()
             .suffix(".yaml")
             .tempfile_in(&self.dir)?;
+        // 普通权限校验进程不需要授权会话的控制密钥。
+        #[cfg(windows)]
+        let redacted;
+        #[cfg(windows)]
+        let content = if self.helper.is_some() {
+            redacted = content.replace(&self.api.key, "verify");
+            redacted.as_str()
+        } else {
+            content
+        };
         fs::write(tmp.path(), content)?;
         let mut child = self.command(tmp.path())?.arg("-t").spawn()?;
         let logs = Logs::default();
@@ -315,7 +398,18 @@ impl Core {
             thread::sleep(Duration::from_millis(50));
         }
     }
-    pub fn reload(&self, content: &str) -> Result<()> {
+    pub fn reload(&mut self, content: &str) -> Result<()> {
+        #[cfg(windows)]
+        if let Some((_, yaml)) = &mut self.helper {
+            self.api.request(
+                Method::PUT,
+                &["configs"],
+                &[("force", "true")],
+                Some(json!({"payload":content})),
+            )?;
+            content.clone_into(yaml);
+            return Ok(());
+        }
         let path = self.write(content)?;
         self.api()?.request(
             Method::PUT,
@@ -325,10 +419,7 @@ impl Core {
         )?;
         Ok(())
     }
-    pub fn start(&mut self, s: &Settings) -> Result<()> {
-        if self.running() {
-            return Ok(());
-        }
+    fn prepare(&mut self, s: &Settings) -> Result<String> {
         s.network.probe(s.port)?;
         let host = if s.network.ipv6_control { "::1" } else { HOST };
         let ctl = if s.network.controller == 0 {
@@ -344,7 +435,29 @@ impl Core {
         self.api.base = Url::parse(&format!("http://{}", self.addr))
             .map_err(|_| Error::Invalid("控制端口无效"))?;
         self.api.key = Uuid::new_v4().to_string();
-        let content = self.render(s, false)?;
+        self.render(s, false)
+    }
+    #[cfg(windows)]
+    pub fn start_helper(&mut self, s: &Settings, mut session: crate::tun::Session) -> Result<()> {
+        if self.running() {
+            return Err(Error::Invalid("请先停止普通内核"));
+        }
+        let content = self.prepare(s)?;
+        session.start(&self.dir, &content)?;
+        self.helper = Some((session, content));
+        self.ready(s.port)?;
+        let api = self.api.clone();
+        let logs = self.logs.clone();
+        thread::spawn(move || {
+            let _ = api.stream_logs(logs);
+        });
+        Ok(())
+    }
+    pub fn start(&mut self, s: &Settings) -> Result<()> {
+        if self.running() {
+            return Ok(());
+        }
+        let content = self.prepare(s)?;
         let path = self.write(&content)?;
         let mut child = self.command(&path)?.spawn()?;
         if let Some(r) = child.stdout.take() {
@@ -365,13 +478,16 @@ impl Core {
             }
         }
         self.child = Some(child);
+        self.ready(s.port)
+    }
+    fn ready(&mut self, port: u16) -> Result<()> {
         self.since = Instant::now();
         while self.uptime() < 30 {
             if self.crashed()? {
                 return Err(Error::Invalid("内核启动失败，请查看运行日志"));
             }
             if self.api.get("version").is_ok()
-                && std::net::TcpStream::connect((std::net::Ipv4Addr::LOCALHOST, s.port)).is_ok()
+                && std::net::TcpStream::connect((std::net::Ipv4Addr::LOCALHOST, port)).is_ok()
             {
                 let api = self.api.clone();
                 thread::spawn(move || {
@@ -385,6 +501,11 @@ impl Core {
         Err(Error::Invalid("内核启动超时，请检查端口和规则资源"))
     }
     pub fn stop(&mut self) -> Result<()> {
+        #[cfg(windows)]
+        if let Some((helper, _)) = &mut self.helper {
+            helper.stop()?;
+            self.helper = None;
+        }
         if let Some(c) = &mut self.child {
             if c.try_wait()?.is_none() {
                 c.kill()?;

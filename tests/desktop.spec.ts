@@ -62,6 +62,20 @@ test("概览、明暗主题、窄窗口和页面导航", async ({ page }, testIn
     }
   }
 });
+test("普通权限 Windows 开启 TUN 前说明授权，取消保留原状态", async ({ page }) => {
+  const tun = page.getByRole("switch", { name: "虚拟网卡" });
+  await tun.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Windows 授权窗口");
+  await dialog.getByRole("button", { name: "取消" }).click();
+  await expect(tun).not.toBeChecked();
+  await tun.click();
+  await dialog.getByRole("button", { name: "授权并开启" }).click();
+  await expect(tun).toBeChecked();
+  await tun.click();
+  await expect(tun).not.toBeChecked();
+  await expect(dialog).toHaveCount(0);
+});
 test("节点选择、系统代理、确认停止和修改端口", async ({ page }) => {
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
   await btn("代理节点").click();

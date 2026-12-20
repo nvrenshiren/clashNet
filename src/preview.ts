@@ -18,6 +18,7 @@ const s: Status = {
   bundled: true,
   version: "v1.19.35",
   platform: "windows",
+  tunNeedsApproval: true,
   active: "1",
   profiles: [
     {

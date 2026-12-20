@@ -18,6 +18,8 @@ mod startup;
 mod subscription;
 mod system;
 mod tray;
+#[cfg(windows)]
+mod tun;
 mod update;
 #[cfg(windows)]
 mod uwp;
@@ -51,6 +53,15 @@ async fn execute(
     .map_err(|e| e.to_string())
 }
 fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
+    // 授权进程不初始化 WebView、单实例插件、启动脚本或托盘。
+    #[cfg(windows)]
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new(tun::WORKER)) {
+        return Ok(tun::worker()?);
+    }
+    #[cfg(all(windows, debug_assertions))]
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--test-windows-tun")) {
+        return Ok(tun::smoke_test()?);
+    }
     let mut context = tauri::generate_context!();
     if std::env::args_os().any(|a| a == "--smoke-test" || a == "--resident") {
         context.config_mut().app.windows[0].visible = false

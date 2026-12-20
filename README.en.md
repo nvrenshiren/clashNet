@@ -37,6 +37,8 @@ Starting with 0.4.4 the app is called Flux (逐科流光). Quit the previous ver
 
 The default mixed HTTP/SOCKS5 port is 17890 on localhost. System proxy and TUN require explicit activation. Closing the window keeps the client running in the tray by default.
 
+On Windows from 0.4.5 onward, launch Flux normally and turn on TUN in the overview. Approve the Windows UAC prompt to run the bundled Mihomo core for that session. The desktop window keeps its normal privileges. Canceling leaves existing connections intact. Switching TUN on or off briefly interrupts connections. Turning it off restores the previously selected core. No persistent privileged service is installed.
+
 ## Development
 
 Install the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), Rust stable, Node.js 26, pnpm 11.25.0 and curl.

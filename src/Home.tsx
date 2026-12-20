@@ -316,15 +316,20 @@ function Quick() {
 }
 import { Modal } from "./ui";
 function TunConfirm({ close }: { close: () => void }) {
-  const { api, busy } = useShell();
+  const { api, busy, s } = useShell();
   return (
-    <Modal title="开启虚拟网卡" open close={close}>
-      <p>
-        TUN
-        会更改系统路由，接管不遵循系统代理的应用流量。需要管理员权限和可用的虚拟网卡驱动。
-      </p>
+    <Modal title="开启虚拟网卡" open close={() => !busy && close()}>
+      <p>TUN 会更改系统路由，接管不遵循系统代理的应用流量。</p>
+      {s.tunNeedsApproval ? (
+        <p>
+          请在 Windows 授权窗口中允许逐科流光启动内置内核。主窗口仍使用普通权限。
+          开启和关闭 TUN 时连接会短暂中断，取消授权不影响当前连接。
+        </p>
+      ) : (
+        <p>需要网络管理权限和可用的虚拟网卡驱动。</p>
+      )}
       <footer>
-        <Button variant="outline" onClick={close}>
+        <Button variant="outline" disabled={busy} onClick={close}>
           取消
         </Button>
         <Button
@@ -333,7 +338,7 @@ function TunConfirm({ close }: { close: () => void }) {
             if (await api({ type: "tun", on: true })) close();
           }}
         >
-          确认开启
+          {busy ? "正在开启…" : s.tunNeedsApproval ? "授权并开启" : "确认开启"}
         </Button>
       </footer>
     </Modal>

@@ -169,8 +169,7 @@ impl App {
         self.pac = None;
         Ok(())
     }
-    pub fn stop(&mut self) -> Result<()> {
-        self.disable()?;
+    fn close_tun(&self) -> Result<()> {
         if self.tun && self.core.running() {
             // 先由 Mihomo 移除虚拟网卡和路由，再结束进程。
             let _ = self.core.api()?.request(
@@ -180,6 +179,12 @@ impl App {
                 Some(json!({"tun":{"enable":false}})),
             );
         }
+        Ok(())
+    }
+    pub fn stop(&mut self) -> Result<()> {
+        self.disable()?;
+        self.close_tun()?;
+        self.revision += 1;
         self.tun = false;
         if self.core.running() {
             let _ = crate::journal::record(&self.dir, "停止内核", false);
@@ -187,6 +192,64 @@ impl App {
         self.delay_plan = None;
         self.bridge = None;
         self.core.stop()
+    }
+    #[cfg(windows)]
+    fn restore_user_core(&mut self) -> Result<()> {
+        // 授权会话的缓存目录是临时的。只恢复仍存在的手动选择，不回写整个高权限缓存。
+        let choices = if self.tun {
+            self.core.api().and_then(|api| api.get("proxies")).ok()
+        } else {
+            None
+        };
+        self.close_tun()?;
+        self.core.stop()?;
+        self.tun = false;
+        self.revision += 1;
+        if let Err(e) = self.core.start(&self.cfg) {
+            self.issue = Some("普通内核恢复失败，请检查端口和配置后重新启动".into());
+            self.stop()?;
+            return Err(e);
+        }
+        if let Some(choices) = choices
+            && let Err(e) = self.core.api()?.restore_choices(&choices)
+        {
+            self.issue = Some(format!("已关闭 TUN，部分节点选择未能恢复 · {e}"));
+        }
+        Ok(())
+    }
+    #[cfg(windows)]
+    fn switch_tun(&mut self, session: Option<crate::tun::Session>) -> Result<Value> {
+        if let Some(session) = session {
+            self.core.stop()?;
+            let started = self.core.start_helper(&self.cfg, session).and_then(|_| {
+                // 控制端口可用时，Mihomo 的首次网卡初始化可能仍未完成。
+                // 在普通监听就绪后同步重载，等待驱动返回并读回实际状态。
+                let yaml = self.core.render(&self.cfg, true)?;
+                self.core.reload(&yaml)?;
+                let api = self.core.api()?;
+                for _ in 0..20 {
+                    if api.get("configs")?["tun"]["enable"] == true {
+                        return Ok(());
+                    }
+                    thread::sleep(Duration::from_millis(150));
+                }
+                Err(Error::Invalid(
+                    "TUN 未开启，请检查运行日志中的驱动或路由错误",
+                ))
+            });
+            if let Err(e) = started {
+                let _ = crate::journal::record(&self.dir, "启动 TUN 失败，恢复普通内核", true);
+                self.restore_user_core()?;
+                return Err(e);
+            }
+            self.tun = true;
+            self.revision += 1;
+            let _ = crate::journal::record(&self.dir, "已启动 TUN 授权会话", false);
+        } else {
+            self.restore_user_core()?;
+            let _ = crate::journal::record(&self.dir, "已退出 TUN 授权会话", false);
+        }
+        self.status()
     }
     fn switch_engine(&mut self, next: Option<crate::engine::Bridge>) -> Result<()> {
         self.monitor()?;
@@ -223,6 +286,13 @@ impl App {
    "bridge":self.bridge.as_ref().map(|b|&b.name),"delayPlan":self.delay_plan,"revision":self.revision,"backup": self.cfg.backup,"remoteHours":self.remote_plan.as_ref().map(|p|p.hours),
    "profiles":self.cfg.profiles.iter().map(|p|json!({"id":p.id,"name":p.name,"format":p.format,"updated":p.updated,"remote":p.url.is_some(),"usage":p.usage,"next":p.next().map(|next|self.failures.get(&p.id).map_or(next,|(at,_)|next.max(at+300))),"failure":self.failures.get(&p.id).map(|(_,message)|message),"chain":p.extension.connected})).collect::<Vec<_>>(),
    "download":0,"upload":0,"count":0,"memory":0});
+        #[cfg(windows)]
+        {
+            info["tunNeedsApproval"] = json!(!crate::tun::is_admin());
+            if self.core.uses_helper() {
+                info["bundled"] = json!(true);
+            }
+        }
         if let Ok(api) = self.core.api() {
             let mut v = api.get("connections")?;
             info["download"] = v["downloadTotal"].clone();
@@ -428,8 +498,48 @@ fn query(api: Api, a: Action) -> Result<Value> {
         _ => Err(Error::Invalid("操作不受支持")),
     }
 }
+#[cfg(windows)]
+fn windows_tun(
+    state: &State,
+    on: bool,
+    request: impl FnOnce() -> Result<crate::tun::Session>,
+) -> Result<Value> {
+    static SWITCH: Mutex<()> = Mutex::new(());
+    let _guard = SWITCH
+        .try_lock()
+        .map_err(|_| Error::Invalid("正在切换 TUN，请勿重复操作"))?;
+    let revision = {
+        let mut app = lock(state)?;
+        app.monitor()?;
+        app.core.api()?;
+        if app.tun == on {
+            return app.status();
+        }
+        if !on {
+            return app.switch_tun(None);
+        }
+        if app.bridge.is_some() {
+            return Err(Error::Invalid("请先断开外接引擎再开启 TUN"));
+        }
+        let yaml = app.core.render(&app.cfg, true)?;
+        app.core.validate(&yaml)?;
+        app.revision
+    };
+    // 授权窗口等待期间保持普通代理工作，允许用户正常停止、退出或切换配置。
+    let session = request()?;
+    let mut app = lock(state)?;
+    app.monitor()?;
+    if !app.core.running() || app.revision != revision || app.tun || app.bridge.is_some() {
+        return Err(Error::Invalid("授权期间内核或配置已变化，请重新开启 TUN"));
+    }
+    app.switch_tun(Some(session))
+}
 pub fn handle(state: State, a: Action) -> Result<Value> {
     match a {
+        #[cfg(windows)]
+        Action::Tun { on } if !crate::tun::is_admin() => {
+            windows_tun(&state, on, crate::tun::Session::request)
+        }
         Action::Manage { request } => management::run(state, *request),
         Action::Import {
             name,
@@ -514,6 +624,36 @@ impl Drop for App {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(windows)]
+    #[test]
+    fn tun_cancel_stale_request_and_rollback() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let mut app = App::open(dir.path().to_owned())?;
+        app.cfg.port = crate::core::free_port()?;
+        let state = Arc::new(Mutex::new(app));
+        handle(state.clone(), Action::Start)?;
+        let original = lock(&state)?.core.credentials()?;
+        let cancel = windows_tun(&state, true, || {
+            assert!(state.try_lock().is_ok());
+            Err(Error::Invalid("取消"))
+        });
+        assert!(matches!(cancel, Err(Error::Invalid("取消"))));
+        assert_eq!(original, lock(&state)?.core.credentials()?);
+        let stale = windows_tun(&state, true, || {
+            handle(state.clone(), Action::Stop)?;
+            handle(state.clone(), Action::Start)?;
+            crate::tun::test_session(true)
+        });
+        assert!(matches!(stale, Err(Error::Invalid(message)) if message.starts_with("授权期间")));
+        let result = windows_tun(&state, true, || crate::tun::test_session(true));
+        assert!(result.is_err());
+        let status = handle(state.clone(), Action::Status)?;
+        assert_eq!(status["running"], true);
+        assert_eq!(status["tun"], false);
+        lock(&state)?.core.api()?.get("version")?;
+        handle(state, Action::Stop)?;
+        Ok(())
+    }
 
     #[test]
     #[ignore = "需要 WHZHUKE_ENGINE_CACHE 指向三个官方压缩包目录和空闲回环端口"]

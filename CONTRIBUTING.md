@@ -51,6 +51,8 @@ node tests/windows.mjs <带版本号的exe路径>
 
 运行前脚本会检查客户端进程和默认混合端口，发现占用时直接报错。测试不启用系统代理或 TUN。不得将用户的真实订阅、代理凭据或网络流量作为测试数据。macOS 和 Linux 的系统命令适配包含模拟测试，实际托盘、系统代理、TUN、权限和窗口行为需在对应操作系统验收。
 
+另有仅限 Windows 调试构建的 TUN 实机测试。在准备好内核和前端资源后，用普通权限执行 `cargo run --locked --manifest-path src-tauri/Cargo.toml -- --test-windows-tun`，按系统提示人工授权。该命令会真实创建临时网卡，使用独立配置和随机端口，关闭自动路由及 DNS 劫持。核对网卡启用、普通内核恢复与临时网卡移除。此项测试不在 CI 中运行。
+
 ## 发行与 GitFlow
 
 仓库地址为 [nvrenshiren/clashNet](https://github.com/nvrenshiren/clashNet)。使用 GitHub Actions 的 [Desktop 工作流](.github/workflows/desktop.yml) 自动编译与发布。

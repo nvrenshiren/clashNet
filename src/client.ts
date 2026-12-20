@@ -31,6 +31,7 @@ export type Status = {
   bridge?: string;
   system: boolean;
   tun: boolean;
+  tunNeedsApproval?: boolean;
   uptime: number;
   port: number;
   mode: Mode;
